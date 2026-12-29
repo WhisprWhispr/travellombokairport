@@ -1828,6 +1828,18 @@ window.openTourModal = (id, carMode = null) => {
         </div>
         <div class="tm-body">
             <div class="tm-left">
+                ${(item.category === 'car' || item.category === 'motorcycle') ? `
+                <div class="tm-box" style="background: #FDFBF7; border: 1px solid #E6E0D4; margin-bottom: 16px; border-radius: 12px; overflow: hidden;">
+                    <div class="tm-box-title" style="background: #102126; color: #FAF8F4; border-bottom: 1px solid rgba(184,115,51,0.35);">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <i class="fa-regular fa-calendar-check" style="color: #E7C18E;"></i> KALENDER KETERSEDIAAN ARMADA
+                        </span>
+                    </div>
+                    <div id="fleet-availability-calendar" style="padding: 16px;">
+                        <p style="font-size: 0.84rem; color: #52606D; margin: 0;">Memuat jadwal ketersediaan real-time...</p>
+                    </div>
+                </div>` : ''}
+
                 ${itineraryHTML ? `
                 <h4 style="margin-bottom: 20px; color: var(--text-dark); font-weight: 800;"><i class="fa-solid fa-route" style="color: var(--primary-green);"></i> JADWAL PERJALANAN</h4>
                 <div class="tm-timeline">
@@ -1880,18 +1892,6 @@ window.openTourModal = (id, carMode = null) => {
                         <div style="color: #334155; font-size: 0.88rem; line-height: 1.6; word-break: break-word;">
                             ${formatTerms(activeTerms)}
                         </div>
-                    </div>
-                </div>` : ''}
-
-                ${(item.category === 'car' || item.category === 'motorcycle') ? `
-                <div class="tm-box" style="background: #FDFBF7; border: 1px solid #E6E0D4; margin-top: 16px; border-radius: 12px; overflow: hidden;">
-                    <div class="tm-box-title" style="background: #102126; color: #FAF8F4; border-bottom: 1px solid rgba(184,115,51,0.35);">
-                        <span style="display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fa-regular fa-calendar-check" style="color: #E7C18E;"></i> KALENDER KETERSEDIAAN ARMADA
-                        </span>
-                    </div>
-                    <div id="fleet-availability-calendar" style="padding: 16px;">
-                        <p style="font-size: 0.84rem; color: #52606D; margin: 0;">Memuat jadwal ketersediaan real-time...</p>
                     </div>
                 </div>` : ''}
             </div>
@@ -2819,12 +2819,12 @@ const createFleetCard = (item, index = 0) => {
 
     const todayBooked = typeof window.isItemBookedOnDate === 'function' ? window.isItemBookedOnDate(item, new Date().toISOString().split('T')[0]) : false;
     const availBadgeHtml = `
-        <div class="fleet-avail-row" data-avail-item-id="${item.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:6px 10px; border-radius:8px; background:#F7F4EE; border:1px solid #E6E0D4; font-size:0.74rem;">
-            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:${todayBooked ? '#B87333' : '#0B5D4B'};">
-                <span style="width:7px; height:7px; border-radius:50%; background:${todayBooked ? '#B87333' : '#0B5D4B'}; display:inline-block;"></span>
+        <div class="fleet-avail-row" data-avail-item-id="${item.id}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; margin-bottom:10px; padding:6px 9px; border-radius:8px; background:#F7F4EE; border:1px solid #E6E0D4; font-size:0.72rem; line-height:1.3;">
+            <span style="display:inline-flex; align-items:center; gap:5px; font-weight:700; color:${todayBooked ? '#B87333' : '#0B5D4B'};">
+                <span style="width:7px; height:7px; border-radius:50%; background:${todayBooked ? '#B87333' : '#0B5D4B'}; display:inline-block; flex-shrink:0;"></span>
                 ${todayBooked ? 'Terbooking Hari Ini' : 'Tersedia Hari Ini'}
             </span>
-            <button type="button" onclick="event.stopPropagation(); window.openTourModal('${item.id}')" style="background:none; border:none; color:#0F3D5E; font-weight:700; cursor:pointer; font-size:0.72rem; text-decoration:underline; padding:0;">
+            <button type="button" onclick="event.stopPropagation(); window.openFleetCalendarModal('${item.id}')" style="background:none; border:none; color:#0F3D5E; font-weight:700; cursor:pointer; font-size:0.72rem; text-decoration:underline; padding:0; white-space:nowrap;">
                 Cek Kalender
             </button>
         </div>
@@ -10265,6 +10265,43 @@ window.renderFleetAvailabilityCalendar = async (containerId, itemId, year, month
             <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#FFEDD5; border:1px solid #FDBA74;"></span> Penuh / Terbooking</span>
         </div>
     `;
+};
+
+// Dedicated 1-tap Fleet Availability Calendar Modal (works identically on Mobile & Desktop)
+window.openFleetCalendarModal = async (itemId) => {
+    const item = (window.globalItems || []).find(i => i.id === itemId);
+    if (!item) return;
+
+    const existing = document.getElementById('quick-fleet-cal-modal');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'quick-fleet-cal-modal';
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:999999; background:rgba(11,21,25,0.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px;';
+    overlay.innerHTML = `
+        <div style="width:100%; max-width:420px; background:#FDFBF7; border:1px solid #E6E0D4; border-radius:16px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="background:#102126; color:#FAF8F4; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(184,115,51,0.35);">
+                <div>
+                    <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.14em; color:#E7C18E; text-transform:uppercase;">JADWAL KETERSEDIAAN</div>
+                    <h3 style="margin:2px 0 0; font-family:'Playfair Display',Georgia,serif; font-size:1.15rem; color:#FFFFFF;">${item.title}</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('quick-fleet-cal-modal')?.remove()" style="width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="quick-fleet-cal-body" style="padding:18px;">
+                <p style="font-size:0.85rem; color:#52606D; margin:0;">Memuat jadwal terbaru...</p>
+            </div>
+            <div style="padding:0 18px 18px; display:flex; gap:10px;">
+                <button type="button" onclick="document.getElementById('quick-fleet-cal-modal')?.remove(); window.openTourModal('${item.id}');" style="flex:1; padding:11px 14px; border-radius:8px; border:none; background:#0B5D4B; color:#FFFFFF; font-weight:700; font-size:0.86rem; cursor:pointer;">
+                    Lihat Detail &amp; Booking
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    await window.renderFleetAvailabilityCalendar('quick-fleet-cal-body', item.id);
 };
 
 /* ==========================================================================

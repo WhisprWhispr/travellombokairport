@@ -538,6 +538,18 @@ TRAVEL LOMBOK AIRPORT 🛵`,u=e=>{if(!e)return``;let t=e.split(`
         </div>
         <div class="tm-body">
             <div class="tm-left">
+                ${r.category===`car`||r.category===`motorcycle`?`
+                <div class="tm-box" style="background: #FDFBF7; border: 1px solid #E6E0D4; margin-bottom: 16px; border-radius: 12px; overflow: hidden;">
+                    <div class="tm-box-title" style="background: #102126; color: #FAF8F4; border-bottom: 1px solid rgba(184,115,51,0.35);">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <i class="fa-regular fa-calendar-check" style="color: #E7C18E;"></i> KALENDER KETERSEDIAAN ARMADA
+                        </span>
+                    </div>
+                    <div id="fleet-availability-calendar" style="padding: 16px;">
+                        <p style="font-size: 0.84rem; color: #52606D; margin: 0;">Memuat jadwal ketersediaan real-time...</p>
+                    </div>
+                </div>`:``}
+
                 ${b?`
                 <h4 style="margin-bottom: 20px; color: var(--text-dark); font-weight: 800;"><i class="fa-solid fa-route" style="color: var(--primary-green);"></i> JADWAL PERJALANAN</h4>
                 <div class="tm-timeline">
@@ -590,18 +602,6 @@ TRAVEL LOMBOK AIRPORT 🛵`,u=e=>{if(!e)return``;let t=e.split(`
                         <div style="color: #334155; font-size: 0.88rem; line-height: 1.6; word-break: break-word;">
                             ${u(A)}
                         </div>
-                    </div>
-                </div>`:``}
-
-                ${r.category===`car`||r.category===`motorcycle`?`
-                <div class="tm-box" style="background: #FDFBF7; border: 1px solid #E6E0D4; margin-top: 16px; border-radius: 12px; overflow: hidden;">
-                    <div class="tm-box-title" style="background: #102126; color: #FAF8F4; border-bottom: 1px solid rgba(184,115,51,0.35);">
-                        <span style="display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fa-regular fa-calendar-check" style="color: #E7C18E;"></i> KALENDER KETERSEDIAAN ARMADA
-                        </span>
-                    </div>
-                    <div id="fleet-availability-calendar" style="padding: 16px;">
-                        <p style="font-size: 0.84rem; color: #52606D; margin: 0;">Memuat jadwal ketersediaan real-time...</p>
                     </div>
                 </div>`:``}
             </div>
@@ -891,12 +891,12 @@ TRAVEL LOMBOK AIRPORT 🛵`,u=e=>{if(!e)return``;let t=e.split(`
                 </div>
             </div>`}).join(``),l.style.display=`block`,document.body.style.overflow=`hidden`)},window.closeSubPackageModal=()=>{let e=document.getElementById(`sub-package-modal`);e&&(e.style.display=`none`);let t=document.getElementById(`tour-modal`);if(!(t&&t.classList.contains(`active`))){document.body.style.overflow=``;let e=document.getElementById(`ai-chat-widget`);e&&(e.style.display=``)}};var h=(e,t=0)=>{let n=e.category===`motorcycle`?`fa-motorcycle`:`fa-car`,r=e.category===`motorcycle`?`Motor`:`Mobil`,a=e.category===`car`,o=!!(e.price&&Number(e.price)>0),s=a&&!!(e.priceWithDriver&&Number(e.priceWithDriver)>0),c=e.price,l=e.duration||(a?`24 Jam`:`hari`),u=`Mulai dari`,d=``;a?!o&&s?(c=e.priceWithDriver,l=`12 Jam`,u=`Tarif + Supir & BBM`,d=`${i(e.priceWithDriver)} / 12 Jam (Include Supir & BBM)`):o&&s?(c=e.price,l=`24 Jam`,u=`Tarif Lepas Kunci`,d=`${i(e.price)} / 24 Jam (Lepas Kunci)`):o?(c=e.price,l=`24 Jam`,u=`Tarif Lepas Kunci`,d=`${i(e.price)} / 24 Jam`):d=`Hubungi Kami`:d=e.price&&Number(e.price)>0?`${i(e.price)} / ${l}`:`Hubungi Kami`;let f=``;e.seats&&(f+=`<span class="fleet-tag"><i class="fa-solid fa-user-group"></i> ${e.seats} ${e.category===`motorcycle`?`Helm`:`Seat`}</span>`),e.transmission&&(f+=`<span class="fleet-tag"><i class="fa-solid fa-gear"></i> ${e.transmission}</span>`),e.driverOptions&&(f+=`<span class="fleet-tag"><i class="fa-solid fa-id-card"></i> ${e.driverOptions}</span>`);let p=``;e.include&&(p=e.include.split(`
 `).filter(e=>e.trim()).map(e=>`<li><i class="fa-solid fa-check"></i> ${e.trim()}</li>`).join(``)),e.description&&!e.include&&(p=`<li><i class="fa-solid fa-check"></i> ${e.description}</li>`);let m=e.rating?`<span style="position:absolute; top:10px; left:10px; background:rgba(255,255,255,0.95); color:#f59e0b; font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:20px; z-index:2; box-shadow:0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-star" style="margin-right:4px;"></i>${e.rating}</span>`:``,h=typeof window.isItemBookedOnDate==`function`&&window.isItemBookedOnDate(e,new Date().toISOString().split(`T`)[0]),g=`
-        <div class="fleet-avail-row" data-avail-item-id="${e.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:6px 10px; border-radius:8px; background:#F7F4EE; border:1px solid #E6E0D4; font-size:0.74rem;">
-            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:${h?`#B87333`:`#0B5D4B`};">
-                <span style="width:7px; height:7px; border-radius:50%; background:${h?`#B87333`:`#0B5D4B`}; display:inline-block;"></span>
+        <div class="fleet-avail-row" data-avail-item-id="${e.id}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; margin-bottom:10px; padding:6px 9px; border-radius:8px; background:#F7F4EE; border:1px solid #E6E0D4; font-size:0.72rem; line-height:1.3;">
+            <span style="display:inline-flex; align-items:center; gap:5px; font-weight:700; color:${h?`#B87333`:`#0B5D4B`};">
+                <span style="width:7px; height:7px; border-radius:50%; background:${h?`#B87333`:`#0B5D4B`}; display:inline-block; flex-shrink:0;"></span>
                 ${h?`Terbooking Hari Ini`:`Tersedia Hari Ini`}
             </span>
-            <button type="button" onclick="event.stopPropagation(); window.openTourModal('${e.id}')" style="background:none; border:none; color:#0F3D5E; font-weight:700; cursor:pointer; font-size:0.72rem; text-decoration:underline; padding:0;">
+            <button type="button" onclick="event.stopPropagation(); window.openFleetCalendarModal('${e.id}')" style="background:none; border:none; color:#0F3D5E; font-weight:700; cursor:pointer; font-size:0.72rem; text-decoration:underline; padding:0; white-space:nowrap;">
                 Cek Kalender
             </button>
         </div>
@@ -3024,7 +3024,27 @@ Mohon bantuan darurat dan arahan tim siaga sesegera mungkin! 🙏`,u=`
             <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#FFFFFF; border:1px solid #0B5D4B;"></span> Tersedia</span>
             <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#FFEDD5; border:1px solid #FDBA74;"></span> Penuh / Terbooking</span>
         </div>
-    `};function P(){let e=document.querySelectorAll(`.nav-links a:not(.nav-refresh-trigger)`);if(!e||!e.length)return;let t=window.location.pathname.replace(/\/index\.html$/,`/`),n=window.location.hash;function r(){e.forEach(e=>e.classList.remove(`active`))}function i(e){e&&(r(),e.classList.add(`active`))}let a=!1;if(e.forEach(e=>{let r=e.getAttribute(`href`)||``,o=r.split(`#`)[0].replace(/^\//,``);(o&&t.includes(o)||n&&r.includes(n))&&(i(e),a=!0)}),!a&&(t===`/`||t===``||t.endsWith(`index.html`))){let t=Array.from(e).find(e=>{let t=e.getAttribute(`href`)||``;return t===`/#home`||t===`#home`||t===`/`||t.includes(`#home`)});t&&i(t)}e.forEach(e=>{e.addEventListener(`click`,function(){i(this)})});let o=[`home`,`services`,`packages`,`cars`].map(e=>document.getElementById(e)).filter(Boolean);if(o.length>0){let t=!1;window.addEventListener(`scroll`,()=>{t||=(window.requestAnimationFrame(()=>{let n=window.scrollY+150,r=``;for(let e=o.length-1;e>=0;e--){let t=o[e];if(t.offsetTop<=n){r=t.id;break}}if(r){let t=Array.from(e).find(e=>(e.getAttribute(`href`)||``).includes(`#`+r));t&&!t.classList.contains(`active`)&&i(t)}t=!1}),!0)},{passive:!0})}window.addEventListener(`hashchange`,()=>{let t=window.location.hash;if(t){let n=Array.from(e).find(e=>(e.getAttribute(`href`)||``).includes(t));n&&i(n)}})}var F=`tl_public_refresh_mode`,I=null,L=null,R=1,z=!1;function B(){window.location.pathname.includes(`/admin`)||(V(),H(),q(),Y())}function V(){let e=document.querySelector(`.nav-links`);if(!e||document.getElementById(`nav-refresh-nav-item`))return;let t=document.createElement(`li`);t.id=`nav-refresh-nav-item`,t.className=`nav-item nav-refresh-nav-item`,t.innerHTML=`
+    `},window.openFleetCalendarModal=async e=>{let t=(window.globalItems||[]).find(t=>t.id===e);if(!t)return;let n=document.getElementById(`quick-fleet-cal-modal`);n&&n.remove();let r=document.createElement(`div`);r.id=`quick-fleet-cal-modal`,r.onclick=e=>{e.target===r&&r.remove()},r.style.cssText=`position:fixed; inset:0; z-index:999999; background:rgba(11,21,25,0.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px;`,r.innerHTML=`
+        <div style="width:100%; max-width:420px; background:#FDFBF7; border:1px solid #E6E0D4; border-radius:16px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="background:#102126; color:#FAF8F4; padding:16px 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(184,115,51,0.35);">
+                <div>
+                    <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.14em; color:#E7C18E; text-transform:uppercase;">JADWAL KETERSEDIAAN</div>
+                    <h3 style="margin:2px 0 0; font-family:'Playfair Display',Georgia,serif; font-size:1.15rem; color:#FFFFFF;">${t.title}</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('quick-fleet-cal-modal')?.remove()" style="width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="quick-fleet-cal-body" style="padding:18px;">
+                <p style="font-size:0.85rem; color:#52606D; margin:0;">Memuat jadwal terbaru...</p>
+            </div>
+            <div style="padding:0 18px 18px; display:flex; gap:10px;">
+                <button type="button" onclick="document.getElementById('quick-fleet-cal-modal')?.remove(); window.openTourModal('${t.id}');" style="flex:1; padding:11px 14px; border-radius:8px; border:none; background:#0B5D4B; color:#FFFFFF; font-weight:700; font-size:0.86rem; cursor:pointer;">
+                    Lihat Detail &amp; Booking
+                </button>
+            </div>
+        </div>
+    `,document.body.appendChild(r),await window.renderFleetAvailabilityCalendar(`quick-fleet-cal-body`,t.id)};function P(){let e=document.querySelectorAll(`.nav-links a:not(.nav-refresh-trigger)`);if(!e||!e.length)return;let t=window.location.pathname.replace(/\/index\.html$/,`/`),n=window.location.hash;function r(){e.forEach(e=>e.classList.remove(`active`))}function i(e){e&&(r(),e.classList.add(`active`))}let a=!1;if(e.forEach(e=>{let r=e.getAttribute(`href`)||``,o=r.split(`#`)[0].replace(/^\//,``);(o&&t.includes(o)||n&&r.includes(n))&&(i(e),a=!0)}),!a&&(t===`/`||t===``||t.endsWith(`index.html`))){let t=Array.from(e).find(e=>{let t=e.getAttribute(`href`)||``;return t===`/#home`||t===`#home`||t===`/`||t.includes(`#home`)});t&&i(t)}e.forEach(e=>{e.addEventListener(`click`,function(){i(this)})});let o=[`home`,`services`,`packages`,`cars`].map(e=>document.getElementById(e)).filter(Boolean);if(o.length>0){let t=!1;window.addEventListener(`scroll`,()=>{t||=(window.requestAnimationFrame(()=>{let n=window.scrollY+150,r=``;for(let e=o.length-1;e>=0;e--){let t=o[e];if(t.offsetTop<=n){r=t.id;break}}if(r){let t=Array.from(e).find(e=>(e.getAttribute(`href`)||``).includes(`#`+r));t&&!t.classList.contains(`active`)&&i(t)}t=!1}),!0)},{passive:!0})}window.addEventListener(`hashchange`,()=>{let t=window.location.hash;if(t){let n=Array.from(e).find(e=>(e.getAttribute(`href`)||``).includes(t));n&&i(n)}})}var F=`tl_public_refresh_mode`,I=null,L=null,R=1,z=!1;function B(){window.location.pathname.includes(`/admin`)||(V(),H(),q(),Y())}function V(){let e=document.querySelector(`.nav-links`);if(!e||document.getElementById(`nav-refresh-nav-item`))return;let t=document.createElement(`li`);t.id=`nav-refresh-nav-item`,t.className=`nav-item nav-refresh-nav-item`,t.innerHTML=`
         <a href="javascript:void(0)" onclick="window.bukaModalPengaturanRefresh()" class="nav-refresh-trigger" title="Pengaturan Refresh Halaman (1s, 2m, Manual)">
             <div style="display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-sliders" style="color:#0284c7;"></i>

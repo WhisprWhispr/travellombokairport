@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-lombok-v14-offline';
+const CACHE_NAME = 'travel-lombok-v15-offline';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
