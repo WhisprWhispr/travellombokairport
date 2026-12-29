@@ -191,9 +191,11 @@ bookingsRoutes.get('/', async (c) => {
             if (isPublic === 'true') {
                 bookings.push({
                     id: doc.id,
-                    itemId: data.itemId,
-                    startDate: data.startDate,
-                    endDate: data.endDate,
+                    itemId: data.itemId || '',
+                    itemName: data.itemName || '',
+                    startDate: data.startDate || '',
+                    endDate: data.endDate || '',
+                    travelDate: data.travelDate || '',
                     status: data.status
                 });
             } else {
@@ -1001,6 +1003,129 @@ bookingsRoutes.get('/cron/reminders', async (c) => {
         }
 
         return c.json({ message: 'Proses pengingat H-1 selesai dieksekusi', results, targetDate });
+    } catch (error) {
+        return c.json({ error: error.message }, 500);
+    }
+});
+
+// GET cron job for sending H+1 Thank-You & Review Request emails via Resend
+bookingsRoutes.get('/cron/thank-you-reviews', async (c) => {
+    try {
+        const db = getDb(c);
+        const resendApiKey = c.env.RESEND_API_KEY;
+        if (!resendApiKey) {
+            return c.json({ error: 'RESEND_API_KEY is missing' }, 500);
+        }
+
+        // Hitung tanggal kemarin (H+1 setelah trip selesai) dalam zona WITA (UTC+8)
+        const nowWita = new Date(Date.now() + 8 * 60 * 60 * 1000);
+        nowWita.setUTCDate(nowWita.getUTCDate() - 1);
+        const targetYesterday = nowWita.toISOString().split('T')[0];
+
+        const eligibleStatuses = new Set(['COMPLETED', 'SELESAI', 'PAID']);
+        const targets = [];
+
+        const collectFromCol = async (colName) => {
+            const snap = await db.collection(colName).get();
+            snap.forEach(doc => {
+                const d = doc.data();
+                const statusUpper = String(d.status || '').toUpperCase();
+                if (!eligibleStatuses.has(statusUpper)) return;
+                if (!d.customerEmail || d.reviewEmailSent) return;
+
+                const tripEnd = d.endDate || d.travelDate || d.startDate || '';
+                if (tripEnd === targetYesterday) {
+                    if (!targets.find(t => t.id === doc.id)) {
+                        targets.push({ id: doc.id, collection: colName, ...d });
+                    }
+                }
+            });
+        };
+
+        await collectFromCol('bookings');
+        await collectFromCol('orders');
+
+        const results = { sent: 0, failed: 0, errors: [] };
+
+        for (const t of targets) {
+            const itemTitle = t.itemName || t.packageName || t.serviceName || 'Layanan Perjalanan Lombok';
+            const customerName = t.customerName || 'Pelanggan Setia';
+            const websiteReviewUrl = 'https://travellombokairport.com/#reviews';
+            const gmapsReviewUrl = 'https://maps.app.goo.gl/8M5r53HeFcBwMmVL6?g_st=iwb';
+
+            const emailHtml = `
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #E6E0D4; border-radius: 14px; overflow: hidden; background: #FFFFFF;">
+                <div style="background: #FFFFFF; padding: 24px 25px 16px; text-align: center; border-bottom: 1px solid #F7F4EE;">
+                    <a href="https://travellombokairport.com" target="_blank" style="text-decoration: none;">
+                        <img src="https://travellombokairport.com/logo-email.png" alt="Travel Lombok Airport" width="190" style="display: block; margin: 0 auto; max-width: 70%; height: auto; border: 0;">
+                    </a>
+                </div>
+                <div style="background: #102126; padding: 28px 25px; text-align: center; color: #FAF8F4; border-bottom: 2px solid #B87333;">
+                    <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #E7C18E; font-weight: bold;">TERIMA KASIH TELAH MEMILIH KAMI</p>
+                    <h2 style="margin: 0; font-size: 22px; color: #FFFFFF;">Semoga Perjalanan Anda Berkesan</h2>
+                </div>
+                <div style="padding: 30px; color: #131D24; line-height: 1.7;">
+                    <p style="margin-top: 0;">Halo <strong>${customerName}</strong>,</p>
+                    <p>Terima kasih telah mempercayakan perjalanan Anda di Pulau Lombok (<strong>${itemTitle}</strong>) bersama <strong>Travel Lombok Airport</strong>.</p>
+                    <p>Kami sangat berharap layanan armada dan tim kami memberikan pengalaman yang aman, nyaman, dan menyenangkan. Jika Anda berkenan meluangkan waktu 1 menit, ulasan Anda sangat berarti bagi kami dan wisatawan lainnya:</p>
+                    
+                    <div style="text-align: center; margin: 26px 0;">
+                        <a href="${websiteReviewUrl}" target="_blank" style="display: inline-block; background: #0B5D4B; color: #FFFFFF; text-decoration: none; padding: 13px 24px; border-radius: 8px; font-weight: bold; font-size: 14px; margin: 5px;">
+                            Tulis Ulasan di Website
+                        </a>
+                        <a href="${gmapsReviewUrl}" target="_blank" style="display: inline-block; background: #FDFBF7; color: #131D24; border: 1px solid #B87333; text-decoration: none; padding: 12px 22px; border-radius: 8px; font-weight: bold; font-size: 14px; margin: 5px;">
+                            Beri Rating di Google Maps
+                        </a>
+                    </div>
+
+                    <p style="font-size: 14px; color: #52606D;">Sampai jumpa kembali di liburan Anda berikutnya di Pulau Lombok!</p>
+                    <p style="font-size: 14px; color: #131D24; margin-bottom: 0;">Salam hangat,<br><strong>Tim Travel Lombok Airport</strong></p>
+                </div>
+                <div style="background: #F7F4EE; border-top: 1px solid #E6E0D4; padding: 18px 25px; text-align: center; font-size: 12px; color: #52606D;">
+                    <p style="margin: 0 0 6px;">Butuh bantuan atau pemesanan berikutnya? WhatsApp: <a href="https://wa.me/6289676963255" style="color: #0B5D4B; font-weight: bold; text-decoration: none;">+62 896-7696-3255</a></p>
+                    <p style="margin: 0; font-size: 11px; color: #8C857B;">&copy; ${new Date().getFullYear()} Travel Lombok Airport &bull; travellombokairport.com</p>
+                </div>
+            </div>
+            `;
+
+            try {
+                const res = await fetch('https://api.resend.com/emails', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${resendApiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        from: 'Travel Lombok Airport <noreply@travellombokairport.com>',
+                        to: t.customerEmail,
+                        subject: `Terima Kasih ${customerName} — Bagaimana Perjalanan Anda di Lombok?`,
+                        html: emailHtml
+                    })
+                });
+
+                if (res.ok) {
+                    results.sent++;
+                    await db.collection(t.collection).doc(t.id).update({
+                        reviewEmailSent: true,
+                        reviewEmailSentAt: new Date().toISOString()
+                    });
+                } else {
+                    const text = await res.text();
+                    results.failed++;
+                    results.errors.push({ id: t.id, error: text });
+                }
+            } catch (err) {
+                results.failed++;
+                results.errors.push({ id: t.id, error: err.message });
+            }
+        }
+
+        return c.json({
+            message: 'Proses email ucapan terima kasih & permintaan ulasan H+1 selesai',
+            targetYesterday,
+            matched: targets.length,
+            results
+        });
     } catch (error) {
         return c.json({ error: error.message }, 500);
     }

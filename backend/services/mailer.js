@@ -137,7 +137,49 @@ const sendReminderEmail = async (bookingData) => {
     }
 };
 
+/**
+ * Mengirim email ucapan terima kasih & permintaan ulasan (H+1 setelah trip selesai)
+ * @param {Object} bookingData - Data pesanan
+ */
+const sendThankYouReviewEmail = async (bookingData) => {
+    try {
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return;
+
+        const customerEmail = bookingData.customerEmail || bookingData.email || bookingData.userEmail;
+        if (!customerEmail) return;
+
+        const itemName = bookingData.itemName || bookingData.packageName || bookingData.serviceName || 'Layanan Perjalanan Lombok';
+        const customerName = bookingData.customerName || 'Pelanggan Setia';
+
+        const mailOptions = {
+            from: `"Travel Lombok Airport" <${process.env.EMAIL_USER}>`,
+            to: customerEmail,
+            subject: `Terima Kasih ${customerName} — Bagaimana Perjalanan Anda di Lombok?`,
+            html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #E6E0D4; border-radius: 12px;">
+                <h2 style="color: #0B5D4B; text-align: center;">Terima Kasih Telah Memilih Travel Lombok Airport</h2>
+                <hr style="border: 0; border-top: 1px solid #E6E0D4; margin-bottom: 20px;" />
+                <p>Halo <strong>${customerName}</strong>,</p>
+                <p>Terima kasih telah menggunakan layanan <strong>${itemName}</strong> bersama Travel Lombok Airport. Kami harap perjalanan Anda menyenangkan dan berkesan.</p>
+                <p>Jika berkenan, bagikan pengalaman Anda melalui tautan ulasan berikut:</p>
+                <p style="text-align: center; margin: 24px 0;">
+                    <a href="https://travellombokairport.com/#reviews" style="background: #0B5D4B; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block; margin: 4px;">Tulis Ulasan di Website</a>
+                    <a href="https://maps.app.goo.gl/8M5r53HeFcBwMmVL6?g_st=iwb" style="background: #FAF8F4; color: #131D24; border: 1px solid #B87333; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block; margin: 4px;">Rating di Google Maps</a>
+                </p>
+                <p style="font-size: 0.85rem; color: #52606D; text-align: center;">Salam hangat, Tim Travel Lombok Airport</p>
+            </div>
+            `
+        };
+
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Thank-you review email sent:', info.messageId);
+    } catch (error) {
+        console.error('Error sending thank-you review email:', error);
+    }
+};
+
 module.exports = {
     sendStatusChangeEmail,
-    sendReminderEmail
+    sendReminderEmail,
+    sendThankYouReviewEmail
 };

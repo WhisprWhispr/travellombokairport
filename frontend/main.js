@@ -1882,6 +1882,18 @@ window.openTourModal = (id, carMode = null) => {
                         </div>
                     </div>
                 </div>` : ''}
+
+                ${(item.category === 'car' || item.category === 'motorcycle') ? `
+                <div class="tm-box" style="background: #FDFBF7; border: 1px solid #E6E0D4; margin-top: 16px; border-radius: 12px; overflow: hidden;">
+                    <div class="tm-box-title" style="background: #102126; color: #FAF8F4; border-bottom: 1px solid rgba(184,115,51,0.35);">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <i class="fa-regular fa-calendar-check" style="color: #E7C18E;"></i> KALENDER KETERSEDIAAN ARMADA
+                        </span>
+                    </div>
+                    <div id="fleet-availability-calendar" style="padding: 16px;">
+                        <p style="font-size: 0.84rem; color: #52606D; margin: 0;">Memuat jadwal ketersediaan real-time...</p>
+                    </div>
+                </div>` : ''}
             </div>
             
             <div class="tm-right">
@@ -2073,6 +2085,11 @@ window.openTourModal = (id, carMode = null) => {
 
     document.getElementById('tour-modal').classList.add('active');
     document.body.style.overflow = 'hidden'; // Prevent double scrollbar
+
+    // Render Real-Time Fleet Availability Calendar if car/motorcycle
+    if ((item.category === 'car' || item.category === 'motorcycle') && typeof window.renderFleetAvailabilityCalendar === 'function') {
+        window.renderFleetAvailabilityCalendar('fleet-availability-calendar', item.id);
+    }
     
     // Fetch and render reviews
     window.loadItemReviews(item.id);
@@ -2800,6 +2817,19 @@ const createFleetCard = (item, index = 0) => {
     const ratingBadge = item.rating 
         ? `<span style="position:absolute; top:10px; left:10px; background:rgba(255,255,255,0.95); color:#f59e0b; font-weight:800; font-size:0.8rem; padding:4px 10px; border-radius:20px; z-index:2; box-shadow:0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-star" style="margin-right:4px;"></i>${item.rating}</span>` : '';
 
+    const todayBooked = typeof window.isItemBookedOnDate === 'function' ? window.isItemBookedOnDate(item, new Date().toISOString().split('T')[0]) : false;
+    const availBadgeHtml = `
+        <div class="fleet-avail-row" data-avail-item-id="${item.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:6px 10px; border-radius:8px; background:#F7F4EE; border:1px solid #E6E0D4; font-size:0.74rem;">
+            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:${todayBooked ? '#B87333' : '#0B5D4B'};">
+                <span style="width:7px; height:7px; border-radius:50%; background:${todayBooked ? '#B87333' : '#0B5D4B'}; display:inline-block;"></span>
+                ${todayBooked ? 'Terbooking Hari Ini' : 'Tersedia Hari Ini'}
+            </span>
+            <button type="button" onclick="event.stopPropagation(); window.openTourModal('${item.id}')" style="background:none; border:none; color:#0F3D5E; font-weight:700; cursor:pointer; font-size:0.72rem; text-decoration:underline; padding:0;">
+                Cek Kalender
+            </button>
+        </div>
+    `;
+
     return `
     <div class="card package-card fleet-card-v2" data-aos="fade-up" data-aos-delay="${(index % 3) * 100}">
         <div class="img-wrapper" style="position:relative;">
@@ -2812,6 +2842,7 @@ const createFleetCard = (item, index = 0) => {
         <div class="content">
             <h3 class="notranslate">${item.title}</h3>
             ${featureTags ? `<div class="fleet-tags-row">${featureTags}</div>` : ''}
+            ${availBadgeHtml}
             ${includeHtml ? `<ul>${includeHtml}</ul>` : ''}
             <div class="price-row">
                 <div class="price" style="flex: 1; min-width: 0;">
@@ -5478,6 +5509,20 @@ window.processCheckout = async (itemName, price, method = 'web') => {
     const dropoffTime = document.getElementById("co-dropoff-time")?.value || "";
     const flightNum = document.getElementById("co-flight-num")?.value || "";
     const pax = document.getElementById("co-pax")?.value || "";
+
+    // Anti Double-Booking Guard untuk Rental Mobil / Motor
+    if ((category === 'mobil' || category === 'motor') && startDate && typeof window.checkDateRangeConflict === 'function') {
+        const conflictDates = window.checkDateRangeConflict(matchedItemForCat || { title: itemName }, startDate, endDate || startDate);
+        if (conflictDates.length > 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Tanggal Sudah Terbooking',
+                html: `Maaf, unit <strong>${itemName}</strong> sudah terbooking pada tanggal:<br><strong>${conflictDates.join(', ')}</strong>.<br><br>Silakan pilih tanggal lain yang masih tersedia di kalender.`,
+                confirmButtonColor: '#0B5D4B'
+            });
+            return;
+        }
+    }
     const tourVehicle = document.getElementById("co-tour-vehicle")?.value || "";
     const notes = document.getElementById("co-notes")?.value || "";
 
@@ -10061,9 +10106,166 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inisialisasi Indikator Garis & Active Link Navbar
     initNavbarActiveIndicator();
 
+    // Inisialisasi Kalender Ketersediaan Armada Real-Time (Anti Double-Booking)
+    if (typeof window.fetchPublicFleetAvailability === 'function') {
+        window.fetchPublicFleetAvailability();
+    }
+
     // Inisialisasi Fitur Auto-Refresh Persis Seperti Proyek bapas_medan_node
     initBapasAutoRefreshModule();
 });
+
+/* ==========================================================================
+   MODUL KALENDER KETERSEDIAAN ARMADA REAL-TIME (ANTI DOUBLE-BOOKING)
+   ========================================================================== */
+window.publicFleetBookings = [];
+
+window.fetchPublicFleetAvailability = async () => {
+    try {
+        const res = await fetch(`${API_URL}/bookings?public=true&_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+            window.publicFleetBookings = data;
+            // Refresh status badge on rendered fleet cards
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('.fleet-avail-row[data-avail-item-id]').forEach(row => {
+                const itemId = row.getAttribute('data-avail-item-id');
+                const itemObj = (window.globalItems || []).find(i => i.id === itemId);
+                if (!itemObj) return;
+                const booked = window.isItemBookedOnDate(itemObj, todayStr);
+                const statusSpan = row.querySelector('span');
+                if (statusSpan) {
+                    statusSpan.style.color = booked ? '#B87333' : '#0B5D4B';
+                    statusSpan.innerHTML = `<span style="width:7px; height:7px; border-radius:50%; background:${booked ? '#B87333' : '#0B5D4B'}; display:inline-block;"></span> ${booked ? 'Terbooking Hari Ini' : 'Tersedia Hari Ini'}`;
+                }
+            });
+        }
+    } catch (_) {}
+};
+
+window.getBookedDateSetForItem = (item) => {
+    const bookedSet = new Set();
+    if (!item || !Array.isArray(window.publicFleetBookings)) return bookedSet;
+
+    const activeStatuses = new Set(['PAID', 'CONFIRMED', 'ONGOING', 'PENDING']);
+    const itemTitleLower = String(item.title || '').toLowerCase().trim();
+
+    window.publicFleetBookings.forEach(b => {
+        const st = String(b.status || '').toUpperCase();
+        if (!activeStatuses.has(st)) return;
+
+        const matchById = item.id && b.itemId && b.itemId === item.id;
+        const bNameLower = String(b.itemName || '').toLowerCase().trim();
+        const matchByName = itemTitleLower && bNameLower && (bNameLower === itemTitleLower || itemTitleLower.includes(bNameLower) || bNameLower.includes(itemTitleLower));
+        if (!matchById && !matchByName) return;
+
+        const startStr = b.startDate || b.travelDate;
+        if (!startStr) return;
+        const endStr = b.endDate || startStr;
+
+        const cur = new Date(`${startStr}T00:00:00`);
+        const end = new Date(`${endStr}T00:00:00`);
+        if (isNaN(cur.getTime()) || isNaN(end.getTime())) return;
+
+        let guard = 0;
+        while (cur <= end && guard < 60) {
+            bookedSet.add(cur.toISOString().split('T')[0]);
+            cur.setDate(cur.getDate() + 1);
+            guard++;
+        }
+    });
+    return bookedSet;
+};
+
+window.isItemBookedOnDate = (item, dateStr) => {
+    return window.getBookedDateSetForItem(item).has(dateStr);
+};
+
+window.checkDateRangeConflict = (item, startStr, endStr) => {
+    const bookedSet = window.getBookedDateSetForItem(item);
+    const conflicts = [];
+    const cur = new Date(`${startStr}T00:00:00`);
+    const end = new Date(`${endStr || startStr}T00:00:00`);
+    if (isNaN(cur.getTime())) return conflicts;
+
+    let guard = 0;
+    while (cur <= end && guard < 60) {
+        const dStr = cur.toISOString().split('T')[0];
+        if (bookedSet.has(dStr)) conflicts.push(dStr);
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+    }
+    return conflicts;
+};
+
+window.renderFleetAvailabilityCalendar = async (containerId, itemId, year, month) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+
+    if (!window.publicFleetBookings || window.publicFleetBookings.length === 0) {
+        await window.fetchPublicFleetAvailability();
+    }
+
+    const item = (window.globalItems || []).find(i => i.id === itemId);
+    if (!item) return;
+
+    const now = new Date();
+    const targetYear = typeof year === 'number' ? year : now.getFullYear();
+    const targetMonth = typeof month === 'number' ? month : now.getMonth();
+
+    const firstDay = new Date(targetYear, targetMonth, 1).getDay();
+    const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+    const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const bookedSet = window.getBookedDateSetForItem(item);
+    const todayStr = now.toISOString().split('T')[0];
+
+    const prevMonth = targetMonth === 0 ? 11 : targetMonth - 1;
+    const prevYear = targetMonth === 0 ? targetYear - 1 : targetYear;
+    const nextMonth = targetMonth === 11 ? 0 : targetMonth + 1;
+    const nextYear = targetMonth === 11 ? targetYear + 1 : targetYear;
+
+    let cellsHtml = '';
+    for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(targetMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dateStr = `${targetYear}-${mm}-${dd}`;
+        const isPast = dateStr < todayStr;
+        const isBooked = bookedSet.has(dateStr);
+        const isToday = dateStr === todayStr;
+
+        let cellStyle = 'padding:7px 2px; border-radius:8px; font-size:0.78rem; font-weight:600; text-align:center;';
+        if (isPast) {
+            cellStyle += 'color:#CBD5E1; background:transparent;';
+        } else if (isBooked) {
+            cellStyle += 'color:#9A3412; background:#FFEDD5; border:1px solid #FDBA74; text-decoration:line-through; cursor:not-allowed;';
+        } else {
+            cellStyle += `color:#0B5D4B; background:#FFFFFF; border:1px solid ${isToday ? '#0B5D4B' : '#E6E0D4'};`;
+        }
+        cellsHtml += `<div style="${cellStyle}" title="${isBooked ? 'Sudah Terbooking' : (isPast ? 'Lewat' : 'Tersedia')}">${d}</div>`;
+    }
+
+    el.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <button type="button" onclick="window.renderFleetAvailabilityCalendar('${containerId}', '${itemId}', ${prevYear}, ${prevMonth})" style="background:#FFFFFF; border:1px solid #E6E0D4; border-radius:6px; padding:4px 10px; cursor:pointer; color:#131D24; font-weight:700;">&lsaquo;</button>
+            <strong style="font-size:0.9rem; color:#131D24;">${monthNames[targetMonth]} ${targetYear}</strong>
+            <button type="button" onclick="window.renderFleetAvailabilityCalendar('${containerId}', '${itemId}', ${nextYear}, ${nextMonth})" style="background:#FFFFFF; border:1px solid #E6E0D4; border-radius:6px; padding:4px 10px; cursor:pointer; color:#131D24; font-weight:700;">&rsaquo;</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; font-size:0.7rem; font-weight:700; color:#52606D; margin-bottom:6px;">
+            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;">
+            ${cellsHtml}
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; font-size:0.74rem; color:#52606D;">
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#FFFFFF; border:1px solid #0B5D4B;"></span> Tersedia</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:#FFEDD5; border:1px solid #FDBA74;"></span> Penuh / Terbooking</span>
+        </div>
+    `;
+};
 
 /* ==========================================================================
    MODUL INDIKATOR GARIS AKTIF & HOVER / TOUCH MENU NAVBAR
