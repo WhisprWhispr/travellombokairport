@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "node generate-sitemap.js && vite build",
+    "build": "node generate-sitemap.js && vite build && node obfuscate-dist.js",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "javascript-obfuscator": "^5.12.3",
     "vite": "^8.2.0"
   },
   "dependencies": {

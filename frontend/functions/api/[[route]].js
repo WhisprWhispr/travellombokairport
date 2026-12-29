@@ -20,6 +20,49 @@ const app = new Hono().basePath('/api');
 // Global Middleware
 app.use('*', cors());
 
+// IP-based Rate Limiting Middleware (Anti-Spam & Anti-Flood)
+const ipRateBuckets = new Map();
+app.use('*', async (c, next) => {
+    const ip = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || 'unknown';
+    const path = new URL(c.req.url).pathname;
+    const method = c.req.method.toUpperCase();
+    const now = Date.now();
+    const windowMs = 60 * 1000;
+
+    // Bersihkan cache jika terlalu besar agar memori Worker tetap ringan
+    if (ipRateBuckets.size > 2000) {
+        for (const [k, v] of ipRateBuckets.entries()) {
+            if (now > v.resetAt) ipRateBuckets.delete(k);
+        }
+    }
+
+    const isStrictEndpoint = method !== 'GET' && (
+        path.startsWith('/api/auth') ||
+        path.startsWith('/api/bookings') ||
+        path.startsWith('/api/reviews') ||
+        path.startsWith('/api/ai')
+    );
+    const bucketKey = `${ip}:${isStrictEndpoint ? 'strict' : 'general'}`;
+    const maxReq = isStrictEndpoint ? 25 : 120;
+
+    let entry = ipRateBuckets.get(bucketKey);
+    if (!entry || now > entry.resetAt) {
+        entry = { count: 1, resetAt: now + windowMs };
+    } else {
+        entry.count += 1;
+    }
+    ipRateBuckets.set(bucketKey, entry);
+
+    if (entry.count > maxReq) {
+        c.header('Retry-After', '60');
+        return c.json({
+            error: 'Terlalu banyak permintaan dari IP Anda. Silakan tunggu 1 menit.'
+        }, 429);
+    }
+
+    await next();
+});
+
 // Anti-SQLi, Anti-XSS & Scanner Honeypot Decoy Middleware
 app.use('*', async (c, next) => {
     const ua = (c.req.header('user-agent') || '').toLowerCase();

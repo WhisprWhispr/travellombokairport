@@ -10,6 +10,45 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+// IP-based Rate Limiting Middleware (Anti-Spam & Anti-Flood)
+const ipRateBuckets = new Map();
+app.use((req, res, next) => {
+    const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip || 'unknown';
+    const now = Date.now();
+    const windowMs = 60 * 1000;
+
+    if (ipRateBuckets.size > 2000) {
+        for (const [k, v] of ipRateBuckets.entries()) {
+            if (now > v.resetAt) ipRateBuckets.delete(k);
+        }
+    }
+
+    const isStrictEndpoint = req.method !== 'GET' && (
+        req.path.startsWith('/api/auth') ||
+        req.path.startsWith('/api/bookings') ||
+        req.path.startsWith('/api/reviews') ||
+        req.path.startsWith('/api/ai')
+    );
+    const bucketKey = `${ip}:${isStrictEndpoint ? 'strict' : 'general'}`;
+    const maxReq = isStrictEndpoint ? 25 : 120;
+
+    let entry = ipRateBuckets.get(bucketKey);
+    if (!entry || now > entry.resetAt) {
+        entry = { count: 1, resetAt: now + windowMs };
+    } else {
+        entry.count += 1;
+    }
+    ipRateBuckets.set(bucketKey, entry);
+
+    if (entry.count > maxReq) {
+        res.setHeader('Retry-After', '60');
+        return res.status(429).json({
+            error: 'Terlalu banyak permintaan dari IP Anda. Silakan tunggu 1 menit.'
+        });
+    }
+    next();
+});
+
 // Anti-SQLi, Anti-XSS & Scanner Honeypot Decoy Middleware
 app.use((req, res, next) => {
     const ua = String(req.headers['user-agent'] || '').toLowerCase();
