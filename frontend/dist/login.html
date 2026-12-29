@@ -337,7 +337,7 @@
         <label>Password</label>
         <div style="position: relative;">
           <input type="password" id="password" class="form-control" required placeholder="Masukkan password Anda" style="padding-right: 40px;">
-          <i class="fa-solid fa-eye" id="togglePassword" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
+          <i class="fa-solid fa-eye-slash" id="togglePassword" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;"></i>
         </div>
       </div>
       <a id="forgot-link" class="forgot-link"><i class="fa-solid fa-key" style="margin-right:4px;"></i>Lupa Sandi?</a>
@@ -392,7 +392,13 @@
       togglePassword.addEventListener('click', function () {
         const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
         password.setAttribute('type', type);
-        this.classList.toggle('fa-eye-slash');
+        if (type === 'text') {
+          this.classList.remove('fa-eye-slash');
+          this.classList.add('fa-eye');
+        } else {
+          this.classList.remove('fa-eye');
+          this.classList.add('fa-eye-slash');
+        }
       });
     }
 
