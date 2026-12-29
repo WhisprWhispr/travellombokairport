@@ -10,6 +10,39 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+// Anti-SQLi, Anti-XSS & Scanner Honeypot Decoy Middleware
+app.use((req, res, next) => {
+    const ua = String(req.headers['user-agent'] || '').toLowerCase();
+    const scannerAgents = ['sqlmap', 'nikto', 'nmap', 'masscan', 'dirbuster', 'gobuster', 'wpscan', 'nuclei', 'acunetix'];
+    if (scannerAgents.some(bot => ua.includes(bot))) {
+        return res.status(403).json({
+            status: 'decoy_response',
+            engine: 'MySQL-5.1-Mock',
+            message: 'Honeypot active - scanner blocked'
+        });
+    }
+
+    const queryStr = (() => {
+        try { return decodeURIComponent(req.originalUrl || ''); } catch { return req.originalUrl || ''; }
+    })();
+    const bodyStr = (req.body && typeof req.body === 'object') ? JSON.stringify(req.body) : '';
+    const combined = `${queryStr} ${bodyStr}`;
+
+    const sqliPattern = /(\bUNION\b\s+(?:\bALL\b\s+)?\bSELECT\b|\bDROP\b\s+\bTABLE\b|\bTRUNCATE\b\s+\bTABLE\b|['"]\s*OR\s+['"]?\d+['"]?\s*=\s*['"]?\d+|['"]\s*OR\s+['"]?[a-z]+['"]?\s*=\s*['"]?[a-z]+|\bSLEEP\s*\(\s*\d+\s*\)|\bBENCHMARK\s*\(|\bWAITFOR\s+DELAY\b|\.\.\/\.\.\/)/i;
+    const xssPattern = /(<script[\s>]|javascript:\s*(?:alert|confirm|prompt)\s*\(|on(?:error|load|mouseover)\s*=\s*['"]?\s*(?:alert|fetch|eval))/i;
+    const isAdminBlogWrite = req.path.startsWith('/api/blogs') && Boolean(req.headers.authorization);
+
+    if (sqliPattern.test(combined) || (!isAdminBlogWrite && xssPattern.test(combined))) {
+        return res.status(403).json({
+            error: 'Invalid request payload',
+            decoy: true,
+            sqlState: '42000',
+            message: 'Simulated decoy response: suspicious payload intercepted.'
+        });
+    }
+    next();
+});
+
 // Routes
 const apiRoutes = require('./routes/api');
 const paymentRoutes = require('./routes/payment');

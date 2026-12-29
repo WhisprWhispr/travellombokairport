@@ -20,6 +20,51 @@ const app = new Hono().basePath('/api');
 // Global Middleware
 app.use('*', cors());
 
+// Anti-SQLi, Anti-XSS & Scanner Honeypot Decoy Middleware
+app.use('*', async (c, next) => {
+    const ua = (c.req.header('user-agent') || '').toLowerCase();
+    const scannerAgents = ['sqlmap', 'nikto', 'nmap', 'masscan', 'dirbuster', 'gobuster', 'wpscan', 'nuclei', 'acunetix', 'nessus'];
+    if (scannerAgents.some(bot => ua.includes(bot))) {
+        return c.json({
+            status: 'decoy_response',
+            engine: 'MySQL-5.1-Mock',
+            rows: [{ id: 1, note: 'Honeypot active - scanner blocked' }]
+        }, 403);
+    }
+
+    const reqUrl = new URL(c.req.url);
+    const path = reqUrl.pathname;
+    const decodedQuery = (() => {
+        try { return decodeURIComponent(reqUrl.search || ''); } catch { return reqUrl.search || ''; }
+    })();
+
+    let bodySample = '';
+    const method = c.req.method.toUpperCase();
+    const contentType = (c.req.header('content-type') || '').toLowerCase();
+    if ((method === 'POST' || method === 'PUT' || method === 'PATCH') && !path.endsWith('/upload') && contentType.includes('application/json')) {
+        try {
+            bodySample = await c.req.raw.clone().text();
+        } catch (_) {}
+    }
+
+    const combined = `${decodedQuery} ${bodySample}`;
+    const sqliPattern = /(\bUNION\b\s+(?:\bALL\b\s+)?\bSELECT\b|\bDROP\b\s+\bTABLE\b|\bTRUNCATE\b\s+\bTABLE\b|['"]\s*OR\s+['"]?\d+['"]?\s*=\s*['"]?\d+|['"]\s*OR\s+['"]?[a-z]+['"]?\s*=\s*['"]?[a-z]+|\bSLEEP\s*\(\s*\d+\s*\)|\bBENCHMARK\s*\(|\bWAITFOR\s+DELAY\b|\.\.\/\.\.\/)/i;
+    const xssPattern = /(<script[\s>]|javascript:\s*(?:alert|confirm|prompt)\s*\(|on(?:error|load|mouseover)\s*=\s*['"]?\s*(?:alert|fetch|eval))/i;
+
+    const isAdminBlogWrite = path.startsWith('/api/blogs') && Boolean(c.req.header('authorization'));
+
+    if (sqliPattern.test(combined) || (!isAdminBlogWrite && xssPattern.test(combined))) {
+        return c.json({
+            error: 'Invalid request payload',
+            decoy: true,
+            sqlState: '42000',
+            message: 'Simulated decoy response: suspicious payload intercepted.'
+        }, 403);
+    }
+
+    await next();
+});
+
 // Base Route
 app.get('/', (c) => c.text('Travel Lombok Airport API is running (Cloudflare Serverless)'));
 
