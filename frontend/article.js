@@ -17,8 +17,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!res.ok) throw new Error('Failed to load article');
         const blog = await res.json();
         
-        // Update document title for SEO
-        document.title = `${blog.title} - Travel Lombok`;
+        // Update document title & canonical/meta tags dynamically for SEO
+        document.title = `${blog.title} | Travel Lombok Airport`;
+        const canonicalUrl = `https://travellombokairport.com/article?id=${encodeURIComponent(id)}`;
+        const canonicalLink = document.querySelector('link[rel="canonical"]');
+        if (canonicalLink) canonicalLink.setAttribute('href', canonicalUrl);
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+        const twUrl = document.querySelector('meta[property="twitter:url"]');
+        if (twUrl) twUrl.setAttribute('content', canonicalUrl);
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.setAttribute('content', `${blog.title} | Travel Lombok Airport`);
+        const twTitle = document.querySelector('meta[property="twitter:title"]');
+        if (twTitle) twTitle.setAttribute('content', `${blog.title} | Travel Lombok Airport`);
+        if (blog.excerpt || blog.content) {
+            const plainDesc = (blog.excerpt || blog.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 155);
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc && plainDesc) metaDesc.setAttribute('content', plainDesc);
+            const ogDesc = document.querySelector('meta[property="og:description"]');
+            if (ogDesc && plainDesc) ogDesc.setAttribute('content', plainDesc);
+        }
         
         const dateStr = blog.createdAt ? new Date(blog.createdAt).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
         const tagsHtml = (blog.tags || []).map(t => `<a href="/blog.html?search=${encodeURIComponent(t)}" style="background: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; margin-right: 5px; text-decoration: none; display: inline-block; margin-bottom: 5px; transition: background 0.3s;" onmouseover="this.style.background='#cbd5e1'" onmouseout="this.style.background='#e2e8f0'">#${t}</a>`).join('');

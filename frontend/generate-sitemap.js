@@ -25,12 +25,6 @@ async function generateSitemap() {
 
   <!-- Halaman Blog & Artikel Wisata -->
   <url>
-    <loc>https://travellombokairport.com/blog.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://travellombokairport.com/blog</loc>
     <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
@@ -38,12 +32,6 @@ async function generateSitemap() {
   </url>
 
   <!-- Galeri Foto & Dokumentasi Liburan -->
-  <url>
-    <loc>https://travellombokairport.com/galeri.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
   <url>
     <loc>https://travellombokairport.com/galeri</loc>
     <lastmod>${today}</lastmod>
@@ -53,12 +41,6 @@ async function generateSitemap() {
 
   <!-- Jasa Dokumentasi Drone -->
   <url>
-    <loc>https://travellombokairport.com/drone.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://travellombokairport.com/drone</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
@@ -66,12 +48,6 @@ async function generateSitemap() {
   </url>
 
   <!-- Tentang Kami -->
-  <url>
-    <loc>https://travellombokairport.com/tentang-kami.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
   <url>
     <loc>https://travellombokairport.com/tentang-kami</loc>
     <lastmod>${today}</lastmod>
@@ -81,12 +57,6 @@ async function generateSitemap() {
 
   <!-- Kontak & Layanan Pelanggan 24 Jam -->
   <url>
-    <loc>https://travellombokairport.com/kontak.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
     <loc>https://travellombokairport.com/kontak</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
@@ -94,12 +64,6 @@ async function generateSitemap() {
   </url>
 
   <!-- Jadwal Sholat Lombok & Sekitarnya -->
-  <url>
-    <loc>https://travellombokairport.com/jadwal-sholat.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
   <url>
     <loc>https://travellombokairport.com/jadwal-sholat</loc>
     <lastmod>${today}</lastmod>
@@ -109,12 +73,6 @@ async function generateSitemap() {
 
   <!-- Syarat & Ketentuan Sewa / Tour -->
   <url>
-    <loc>https://travellombokairport.com/syarat.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://travellombokairport.com/syarat</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
@@ -122,12 +80,6 @@ async function generateSitemap() {
   </url>
 
   <!-- Kebijakan Privasi -->
-  <url>
-    <loc>https://travellombokairport.com/kebijakan.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
   <url>
     <loc>https://travellombokairport.com/kebijakan</loc>
     <lastmod>${today}</lastmod>
@@ -144,7 +96,7 @@ async function generateSitemap() {
       const prevContent = fs.readFileSync(publicPath, 'utf-8');
       const articleMatches = prevContent.match(/(<!-- Artikel:[\s\S]*?<\/url>)/g);
       if (articleMatches && articleMatches.length > 0) {
-        existingArticlesFallback = '  ' + articleMatches.join('\n  ') + '\n';
+        existingArticlesFallback = '  ' + articleMatches.join('\n  ').replace(/\/article\.html\?id=/g, '/article?id=') + '\n';
       }
     } catch (_) {}
   }
@@ -177,7 +129,7 @@ async function generateSitemap() {
 
         sitemap += `  <!-- Artikel: ${blog.title ? blog.title.replace(/&/g, '&amp;') : ''} -->
   <url>
-    <loc>https://travellombokairport.com/article.html?id=${blog.id}</loc>
+    <loc>https://travellombokairport.com/article?id=${blog.id}</loc>
     <lastmod>${date}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>${imageTag}
