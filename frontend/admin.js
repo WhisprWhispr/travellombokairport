@@ -2747,6 +2747,38 @@ window.fetchGlobalSettings = async () => {
                 }
             }
             // ====== END COMING SOON EVENT ======
+
+            // ====== GREETING / UCAPAN HARI RAYA ======
+            const greetingToggle = document.getElementById('setting-greeting-mode');
+            if (greetingToggle) {
+                greetingToggle.checked = data.greetingEnabled === true;
+                window.toggleGreetingModeUI();
+            }
+            if (document.getElementById('setting-greeting-preset') && data.greetingPreset) {
+                document.getElementById('setting-greeting-preset').value = data.greetingPreset;
+            }
+            if (document.getElementById('setting-greeting-eyebrow') && data.greetingEyebrow) {
+                document.getElementById('setting-greeting-eyebrow').value = data.greetingEyebrow;
+            }
+            if (document.getElementById('setting-greeting-title') && data.greetingTitle) {
+                document.getElementById('setting-greeting-title').value = data.greetingTitle;
+            }
+            if (document.getElementById('setting-greeting-message') && data.greetingMessage) {
+                document.getElementById('setting-greeting-message').value = data.greetingMessage;
+            }
+            if (document.getElementById('setting-greeting-btn-text') && data.greetingBtnText) {
+                document.getElementById('setting-greeting-btn-text').value = data.greetingBtnText;
+            }
+            if (document.getElementById('setting-greeting-image-url') && data.greetingImage) {
+                document.getElementById('setting-greeting-image-url').value = data.greetingImage;
+                const gPreview = document.getElementById('greeting-img-preview');
+                if (gPreview) {
+                    gPreview.innerHTML = `<img src="${data.greetingImage}" style="width:100%; height:100%; object-fit:cover;">`;
+                }
+                const gActions = document.getElementById('greeting-image-actions');
+                if (gActions) gActions.style.display = 'block';
+            }
+            // ====== END GREETING ======
         }
     } catch (e) {
         console.error("Error fetching settings:", e);
@@ -2764,6 +2796,94 @@ window.toggleEventModeUI = () => {
     if (details) details.style.display = isOn ? 'block' : 'none';
     if (offInfo) offInfo.style.display = isOn ? 'none' : 'block';
     if (onInfo) onInfo.style.display = isOn ? 'block' : 'none';
+};
+
+// Toggle UI & Presets for Greeting / Ucapan Hari Raya
+window.toggleGreetingModeUI = () => {
+    const toggle = document.getElementById('setting-greeting-mode');
+    const details = document.getElementById('greeting-mode-details');
+    const offInfo = document.getElementById('greeting-mode-off-info');
+    const onInfo = document.getElementById('greeting-mode-on-info');
+    if (!toggle) return;
+    const isOn = toggle.checked;
+    if (details) details.style.display = isOn ? 'block' : 'none';
+    if (offInfo) offInfo.style.display = isOn ? 'none' : 'block';
+    if (onInfo) onInfo.style.display = isOn ? 'block' : 'none';
+};
+
+window.applyGreetingPreset = (presetKey) => {
+    const presets = {
+        new_year: {
+            eyebrow: "SEASON'S GREETINGS",
+            title: "Happy New Year",
+            message: "Segenap keluarga besar Travel Lombok Airport mengucapkan Selamat Tahun Baru. Semoga tahun ini membawa kebahagiaan, kesehatan, dan perjalanan penuh kenangan indah di Pulau Lombok.",
+            btnText: "Terima Kasih & Jelajahi"
+        },
+        idul_fitri: {
+            eyebrow: "SELAMAT MERAYAKAN",
+            title: "Selamat Hari Raya Idul Fitri",
+            message: "Taqabbalallahu minna wa minkum, Minal Aidzin Wal Faidzin. Mohon maaf lahir dan batin. Semoga silaturahmi dan liburan Anda bersama keluarga di Lombok senantiasa diberkahi.",
+            btnText: "Mohon Maaf Lahir & Batin"
+        },
+        idul_adha: {
+            eyebrow: "SELAMAT MERAYAKAN",
+            title: "Selamat Hari Raya Idul Adha",
+            message: "Semoga semangat keikhlasan dan kebersamaan di Hari Raya Kurban membawa kedamaian serta keberkahan bagi Anda dan keluarga. Kami siap melayani perjalanan Anda di Lombok.",
+            btnText: "Terima Kasih"
+        },
+        natal: {
+            eyebrow: "WARMEST WISHES",
+            title: "Selamat Hari Raya Natal & Liburan",
+            message: "Semoga damai, sukacita, dan kehangatan Natal menyertai Anda dan orang-orang terkasih. Nikmati liburan akhir tahun yang tenang dan berkesan di Pulau Lombok.",
+            btnText: "Terima Kasih"
+        },
+        nyepi: {
+            eyebrow: "SELAMAT HARI RAYA",
+            title: "Selamat Hari Raya Nyepi",
+            message: "Rahajeng Rahina Nyepi. Semoga keheningan Catur Brata Penyepian membawa kedamaian batin dan harmoni bagi kita semua.",
+            btnText: "Terima Kasih"
+        },
+        kemerdekaan: {
+            eyebrow: "DIRGAHAYU REPUBLIK INDONESIA",
+            title: "Selamat Hari Kemerdekaan RI",
+            message: "Terus melaju untuk Indonesia Maju! Mari rayakan kemerdekaan dengan menjelajahi pesona alam dan budaya Pulau Lombok bersama Travel Lombok Airport.",
+            btnText: "Merdeka & Jelajahi"
+        }
+    };
+    const p = presets[presetKey];
+    if (!p) return;
+    if (document.getElementById('setting-greeting-eyebrow')) document.getElementById('setting-greeting-eyebrow').value = p.eyebrow;
+    if (document.getElementById('setting-greeting-title')) document.getElementById('setting-greeting-title').value = p.title;
+    if (document.getElementById('setting-greeting-message')) document.getElementById('setting-greeting-message').value = p.message;
+    if (document.getElementById('setting-greeting-btn-text')) document.getElementById('setting-greeting-btn-text').value = p.btnText;
+};
+
+window.previewGreetingImage = (input) => {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('greeting-img-preview');
+            if (preview) {
+                preview.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+            }
+            const actions = document.getElementById('greeting-image-actions');
+            if (actions) actions.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+};
+
+window.removeGreetingImage = () => {
+    const input = document.getElementById('setting-greeting-image');
+    if (input) input.value = '';
+    const urlInput = document.getElementById('setting-greeting-image-url');
+    if (urlInput) urlInput.value = '';
+    const preview = document.getElementById('greeting-img-preview');
+    if (preview) {
+        preview.innerHTML = `<span style="color: #64748b; font-size: 0.78rem; text-align: center; padding: 10px;"><i class="fa-solid fa-image" style="font-size:1.3rem; display:block; margin-bottom:4px; opacity:0.6;"></i>Tanpa gambar (Kartu Tipografi)</span>`;
+    }
+    const actions = document.getElementById('greeting-image-actions');
+    if (actions) actions.style.display = 'none';
 };
 
 // Toggle UI for Coming Soon Event
@@ -3082,6 +3202,16 @@ window.saveGlobalSettings = async () => {
     const comingSoonDesc = document.getElementById('setting-coming-soon-desc') ? document.getElementById('setting-coming-soon-desc').value.trim() : '';
     let comingSoonImage = document.getElementById('setting-coming-soon-image-url') ? document.getElementById('setting-coming-soon-image-url').value : '';
     const comingSoonImageInput = document.getElementById('setting-coming-soon-image');
+
+    // ====== GREETING / UCAPAN HARI RAYA ======
+    const greetingEnabled = document.getElementById('setting-greeting-mode') ? document.getElementById('setting-greeting-mode').checked : false;
+    const greetingPreset = document.getElementById('setting-greeting-preset') ? document.getElementById('setting-greeting-preset').value : 'custom';
+    const greetingEyebrow = document.getElementById('setting-greeting-eyebrow') ? document.getElementById('setting-greeting-eyebrow').value.trim() : '';
+    const greetingTitle = document.getElementById('setting-greeting-title') ? document.getElementById('setting-greeting-title').value.trim() : '';
+    const greetingMessage = document.getElementById('setting-greeting-message') ? document.getElementById('setting-greeting-message').value.trim() : '';
+    const greetingBtnText = document.getElementById('setting-greeting-btn-text') ? document.getElementById('setting-greeting-btn-text').value.trim() : '';
+    let greetingImage = document.getElementById('setting-greeting-image-url') ? document.getElementById('setting-greeting-image-url').value : '';
+    const greetingImageInput = document.getElementById('setting-greeting-image');
     
     try {
         Swal.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
@@ -3101,6 +3231,15 @@ window.saveGlobalSettings = async () => {
             comingSoonImage = await uploadAdminFileToCloudinary(comingSoonImageInput.files[0]);
             if (document.getElementById('setting-coming-soon-image-url')) {
                 document.getElementById('setting-coming-soon-image-url').value = comingSoonImage;
+            }
+        }
+
+        // Upload Greeting image if selected
+        if (greetingImageInput && greetingImageInput.files.length > 0) {
+            Swal.update({title: 'Mengunggah gambar ucapan...'});
+            greetingImage = await uploadAdminFileToCloudinary(greetingImageInput.files[0]);
+            if (document.getElementById('setting-greeting-image-url')) {
+                document.getElementById('setting-greeting-image-url').value = greetingImage;
             }
         }
 
@@ -3127,7 +3266,14 @@ window.saveGlobalSettings = async () => {
                 comingSoonTitle: comingSoonTitle,
                 comingSoonDate: comingSoonDate,
                 comingSoonDesc: comingSoonDesc,
-                comingSoonImage: comingSoonImage
+                comingSoonImage: comingSoonImage,
+                greetingEnabled: greetingEnabled,
+                greetingPreset: greetingPreset,
+                greetingEyebrow: greetingEyebrow,
+                greetingTitle: greetingTitle,
+                greetingMessage: greetingMessage,
+                greetingBtnText: greetingBtnText,
+                greetingImage: greetingImage
             })
         });
         if (res.ok) {

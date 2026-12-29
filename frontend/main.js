@@ -123,6 +123,74 @@ window.copyText = (text, btnElement, successHtml, defaultHtml, event) => {
                 eventBannerImage: data.eventBannerImage || ''
             };
 
+            // ====== POPUP UCAPAN SPESIAL / HARI RAYA (EDITORIAL COASTAL LUXURY) ======
+            if (data.greetingEnabled === true) {
+                const greetingHideUntil = localStorage.getItem('greeting_hide_until');
+                const greetingClosed = sessionStorage.getItem('greeting_session_closed');
+                const shouldShowGreeting = !greetingClosed && (!greetingHideUntil || Date.now() >= parseInt(greetingHideUntil, 10));
+
+                window.closeGreetingModal = (hideToday = false) => {
+                    sessionStorage.setItem('greeting_session_closed', 'true');
+                    if (hideToday) {
+                        localStorage.setItem('greeting_hide_until', String(Date.now() + 24 * 60 * 60 * 1000));
+                    }
+                    const modal = document.getElementById('greeting-celebration-modal');
+                    if (modal) {
+                        modal.style.opacity = '0';
+                        modal.style.pointerEvents = 'none';
+                        setTimeout(() => modal.remove(), 240);
+                    }
+                };
+
+                window.showGreetingCelebrationModal = () => {
+                    if (document.getElementById('greeting-celebration-modal')) return;
+                    const eyebrow = data.greetingEyebrow || "SEASON'S GREETINGS";
+                    const title = data.greetingTitle || "Salam Hangat dari Travel Lombok Airport";
+                    const message = data.greetingMessage || "Terima kasih telah mempercayakan perjalanan Anda di Pulau Lombok bersama kami.";
+                    const btnText = data.greetingBtnText || "Terima Kasih";
+                    const imgHtml = data.greetingImage
+                        ? `<div style="width:100%; max-height:220px; overflow:hidden; border-bottom:1px solid rgba(184,115,51,0.3);"><img src="${data.greetingImage}" alt="${title}" style="width:100%; height:100%; max-height:220px; object-fit:cover; display:block;"></div>`
+                        : '';
+
+                    const modal = document.createElement('div');
+                    modal.id = 'greeting-celebration-modal';
+                    modal.onclick = (e) => { if (e.target === modal) window.closeGreetingModal(); };
+                    modal.style.cssText = 'position:fixed; inset:0; z-index:999998; background:rgba(11,21,25,0.82); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:18px; transition:opacity 0.24s ease;';
+                    modal.innerHTML = `
+                        <div style="width:100%; max-width:480px; background:#102126; border:1px solid rgba(184,115,51,0.45); border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.5); color:#FAF8F4; position:relative;">
+                            <button onclick="window.closeGreetingModal()" aria-label="Tutup ucapan" style="position:absolute; top:12px; right:12px; z-index:5; width:32px; height:32px; border-radius:50%; background:rgba(16,33,38,0.8); border:1px solid rgba(250,248,244,0.2); color:#FAF8F4; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.85rem;">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            ${imgHtml}
+                            <div style="padding:32px 28px 26px; text-align:center;">
+                                <div style="display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#E7C18E; padding-bottom:10px; border-bottom:1px solid rgba(184,115,51,0.35); margin-bottom:16px;">
+                                    ${eyebrow}
+                                </div>
+                                <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:1.8rem; font-weight:700; line-height:1.22; color:#FFFFFF; margin:0 0 14px;">
+                                    ${title}
+                                </h2>
+                                <p style="font-size:0.93rem; line-height:1.7; color:rgba(250,248,244,0.84); margin:0 0 24px;">
+                                    ${message}
+                                </p>
+                                <div style="display:flex; flex-direction:column; gap:10px;">
+                                    <button onclick="window.closeGreetingModal()" style="width:100%; padding:13px 20px; border-radius:10px; border:none; background:#0B5D4B; color:#FFFFFF; font-size:0.92rem; font-weight:700; cursor:pointer; transition:background 0.2s;">
+                                        ${btnText}
+                                    </button>
+                                    <button onclick="window.closeGreetingModal(true)" style="background:transparent; border:none; color:rgba(250,248,244,0.6); font-size:0.78rem; cursor:pointer; padding:4px; text-decoration:underline;">
+                                        Jangan tampilkan lagi hari ini
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                };
+
+                if (shouldShowGreeting && data.eventMode !== true) {
+                    setTimeout(() => window.showGreetingCelebrationModal(), 450);
+                }
+            }
+
             // Inject High Season (Popup Modal & Floating Bar) jika aktif
             if (data.eventMode === true) {
                 // 1. Bottom Floating Announcement Bar (Modern Running Text / Marquee)
@@ -266,6 +334,12 @@ window.copyText = (text, btnElement, successHtml, defaultHtml, event) => {
                             modal.classList.add('hs-hidden');
                             modal.style.setProperty('display', 'none', 'important');
                             modal.remove();
+                            if (typeof window.showGreetingCelebrationModal === 'function' && !sessionStorage.getItem('greeting_session_closed')) {
+                                const gHide = localStorage.getItem('greeting_hide_until');
+                                if (!gHide || Date.now() >= parseInt(gHide, 10)) {
+                                    window.showGreetingCelebrationModal();
+                                }
+                            }
                         }, 250);
                     }
                 };

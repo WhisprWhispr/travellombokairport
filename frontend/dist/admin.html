@@ -15,7 +15,7 @@
     <meta name="theme-color" content="#2563eb">
   <script src="/protect.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script type="module" crossorigin src="/assets/admin-D1eAQ0Yp.js"></script>
+  <script type="module" crossorigin src="/assets/admin-B2EDk0xV.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="/assets/pwa-so6uG9fO.js">
   <link rel="stylesheet" crossorigin href="/assets/style-0UW1F45j.css">
@@ -599,6 +599,92 @@
               </div>
               <div id="event-mode-on-info" style="display: none; margin-top: 10px; background: #f59e0b; color: white; padding: 10px 15px; border-radius: 8px;">
                 <p style="margin: 0; font-size: 0.85rem;"><i class="fa-solid fa-fire"></i> <strong>HIGH SEASON AKTIF!</strong> Banner tampil di web utama dan pengaturan tarif berlaku.</p>
+              </div>
+            </div>
+
+            <!-- GREETING / UCAPAN HARI RAYA MODE SECTION -->
+            <div class="form-group mb-4 pb-4" style="border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 20px; border: 2px solid #0B5D4B;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 15px;">
+                <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+                  <div style="width: 40px; height: 40px; flex-shrink: 0; background: #0B5D4B; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-sparkles" style="color: #E7C18E; font-size: 1.1rem;"></i>
+                  </div>
+                  <div style="min-width: 0;">
+                    <div style="font-weight: 700; color: #0B5D4B; font-size: 1.1rem; line-height: 1.2; margin-bottom: 4px;">Mode Popup Ucapan Spesial / Hari Raya</div>
+                    <div style="font-size: 0.8rem; color: #475569; line-height: 1.4;">Aktifkan untuk menampilkan popup ucapan (Happy New Year, Idul Fitri, Idul Adha, Natal, dll) di website utama</div>
+                  </div>
+                </div>
+                <label class="switch" style="flex-shrink: 0; margin-top: 4px;">
+                  <input type="checkbox" id="setting-greeting-mode" onchange="window.toggleGreetingModeUI(); window.saveGlobalSettings();">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div id="greeting-mode-details" style="display: none; margin-top: 15px; border-top: 1px dashed #cbd5e1; padding-top: 15px;">
+                <div class="form-group mb-3">
+                  <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Pilih Template Ucapan Cepat</label>
+                  <select id="setting-greeting-preset" class="form-control" style="margin-top: 5px; border: 1px solid #0B5D4B; background: white;" onchange="window.applyGreetingPreset(this.value)">
+                    <option value="custom">Custom (Tulis Ucapan Sendiri)</option>
+                    <option value="new_year">Happy New Year (Tahun Baru)</option>
+                    <option value="idul_fitri">Selamat Hari Raya Idul Fitri</option>
+                    <option value="idul_adha">Selamat Hari Raya Idul Adha</option>
+                    <option value="natal">Selamat Hari Raya Natal</option>
+                    <option value="nyepi">Selamat Hari Raya Nyepi</option>
+                    <option value="kemerdekaan">Dirgahayu Kemerdekaan RI</option>
+                  </select>
+                </div>
+
+                <!-- Upload Banner Ucapan (Opsional) -->
+                <div class="form-group mb-3">
+                  <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-image"></i> Gambar Kartu Ucapan (Opsional)</label>
+                  <div style="margin-top: 8px; display: flex; align-items: flex-start; gap: 15px; flex-wrap: wrap;">
+                    <div id="greeting-img-preview" style="width: 220px; height: 110px; flex-shrink: 0; border-radius: 10px; border: 1.5px dashed #0B5D4B; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; position: relative;">
+                      <span style="color: #64748b; font-size: 0.78rem; text-align: center; padding: 10px;"><i class="fa-solid fa-image" style="font-size:1.3rem; display:block; margin-bottom:4px; opacity:0.6;"></i>Tanpa gambar (Kartu Tipografi)</span>
+                    </div>
+                    <div style="flex: 1; min-width: 220px;">
+                      <input type="file" id="setting-greeting-image" accept="image/*" class="form-control" style="border: 1px solid #cbd5e1; background: white; padding: 7px; width: 100%; box-sizing: border-box;" onchange="window.previewGreetingImage(this)">
+                      <p style="font-size: 0.76rem; color: #64748b; margin-top: 6px; line-height: 1.4;">Opsional. Jika dikosongkan, popup tampil sebagai kartu ucapan tipografi Editorial Coastal Luxury.</p>
+                      <input type="hidden" id="setting-greeting-image-url">
+                      <div id="greeting-image-actions" style="margin-top: 8px; display: none;">
+                        <button type="button" class="btn btn-sm" onclick="window.removeGreetingImage()" style="font-size: 0.75rem; padding: 4px 10px; color: #dc2626; border: 1px solid #dc2626; border-radius: 6px; background: white; cursor: pointer; font-weight: 600;">
+                          <i class="fa-solid fa-trash"></i> Hapus Gambar Ucapan
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 12px;">
+                  <div class="form-group mb-0">
+                    <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-ribbon"></i> Label Atas (Eyebrow)</label>
+                    <input type="text" id="setting-greeting-eyebrow" placeholder="Contoh: SEASON'S GREETINGS / SELAMAT MERAYAKAN" class="form-control" style="margin-top: 5px; border: 1px solid #cbd5e1; background: white;">
+                  </div>
+                  <div class="form-group mb-0">
+                    <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-heading"></i> Judul Ucapan</label>
+                    <input type="text" id="setting-greeting-title" placeholder="Contoh: Selamat Hari Raya Idul Fitri 1448 H" class="form-control" style="margin-top: 5px; border: 1px solid #cbd5e1; background: white;">
+                  </div>
+                </div>
+
+                <div class="form-group mb-3">
+                  <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-message"></i> Isi Pesan Ucapan</label>
+                  <textarea id="setting-greeting-message" rows="3" placeholder="Tuliskan pesan ucapan hangat untuk pengunjung website Anda..." class="form-control" style="margin-top: 5px; border: 1px solid #cbd5e1; background: white; resize: vertical;"></textarea>
+                </div>
+
+                <div class="form-group mb-3">
+                  <label style="font-weight: 600; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-arrow-pointer"></i> Teks Tombol Utama</label>
+                  <input type="text" id="setting-greeting-btn-text" placeholder="Contoh: Terima Kasih & Lanjutkan" class="form-control" style="margin-top: 5px; border: 1px solid #cbd5e1; background: white;">
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="window.saveGlobalSettings()" style="width: 100%; background: #0B5D4B; border-color: #0B5D4B; border-radius: 8px; font-weight: bold; padding: 12px;">
+                  <i class="fa-solid fa-save"></i> Simpan Pengaturan Ucapan Spesial
+                </button>
+              </div>
+
+              <div id="greeting-mode-off-info" style="margin-top: 10px;">
+                <p style="margin: 0; font-size: 0.85rem; color: #475569; font-weight: 500;">Status Saat Ini: <span id="greeting-mode-status-text" style="color: #ef4444; font-weight: 700;">Tidak Aktif (Popup ucapan tidak tampil)</span></p>
+              </div>
+              <div id="greeting-mode-on-info" style="display: none; margin-top: 10px; background: #0B5D4B; color: white; padding: 10px 15px; border-radius: 8px;">
+                <p style="margin: 0; font-size: 0.85rem;"><i class="fa-solid fa-circle-check"></i> <strong>UCAPAN SPESIAL AKTIF!</strong> Popup ucapan otomatis tampil di website utama.</p>
               </div>
             </div>
 
