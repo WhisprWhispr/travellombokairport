@@ -48,7 +48,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="manifest" href="/manifest.json">
@@ -62,7 +62,7 @@
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-P2Xu9kJm.js"></script>
   <script type="module" crossorigin src="/assets/pwa-so6uG9fO.js"></script>
   <script type="module" crossorigin src="/assets/main-Cf6xnFYe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/main-DO9PQo1A.css">
+  <link rel="stylesheet" crossorigin href="/assets/style-0UW1F45j.css">
 </head>
 <body>
   <!-- Navbar -->
@@ -106,18 +106,25 @@
   </nav>
 
   
-    <section class="section">
+  <header class="editorial-page-header">
     <div class="container">
-      <div class="section-title text-center" style="margin-top: 80px;">
-        <span class="subtitle text-green">DISIMPAN</span>
-        <h2>Wishlist Saya</h2>
-        <div class="title-divider"><i class="fa-solid fa-heart"></i></div>
+      <div class="editorial-eyebrow"><i class="fa-solid fa-heart"></i> DAFTAR FAVORIT</div>
+      <h1>Wishlist <em>Perjalanan</em> Anda</h1>
+      <p>Simpan paket wisata dan armada pilihan Anda untuk memudahkan rencana perjalanan di Pulau Lombok.</p>
+      <div class="editorial-breadcrumb">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <span>/</span>
+        <span style="color:#FFFFFF; font-weight:700;">Wishlist</span>
       </div>
-      
-      <div id="wishlist-empty" style="display: none; text-align: center; padding: 60px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
-        <i class="fa-regular fa-heart" style="font-size: 4rem; color: #cbd5e1; margin-bottom: 20px;"></i>
-        <h3 style="color: #475569; margin-bottom: 10px;">Wishlist Anda masih kosong</h3>
-        <p style="color: #64748b; margin-bottom: 30px;">Cari dan simpan paket tour atau layanan rental favorit Anda untuk dilihat nanti.</p>
+    </div>
+  </header>
+
+  <section class="editorial-surface-section">
+    <div class="container">
+      <div id="wishlist-empty" class="editorial-panel" style="display: none; text-align: center; padding: 60px 24px; max-width: 640px; margin: 0 auto;">
+        <i class="fa-regular fa-heart" style="font-size: 3.5rem; color: var(--accent-gold); margin-bottom: 18px;"></i>
+        <h3 style="color: var(--text-dark); margin-bottom: 10px; font-size: 1.5rem;">Wishlist Anda masih kosong</h3>
+        <p style="color: var(--text-gray); margin-bottom: 28px;">Cari dan simpan paket tour atau layanan rental favorit Anda untuk dilihat kembali nanti.</p>
         <a href="/#packages" class="btn btn-green">Jelajahi Paket Tour</a>
       </div>
 

@@ -49,9 +49,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=10">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
@@ -103,25 +103,27 @@
   </nav>
 
   
-    <section class="section">
+  <header class="editorial-page-header">
     <div class="container">
-      <div class="section-title text-center" style="margin-top: 80px;">
-        <span class="subtitle text-green">ARTIKEL & BERITA</span>
-        <h2>Blog Wisata Lombok</h2>
-        <div class="title-divider"><i class="fa-solid fa-newspaper"></i></div>
-        <p style="color: var(--text-gray); max-width: 600px; margin: 10px auto 0;">Temukan informasi terbaru, tips liburan, dan rekomendasi destinasi menarik seputar Lombok dan Nusa Tenggara Barat.</p>
-        
-        <style>
-          #search-input:focus {
-            border-color: var(--primary-green, #059669);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
-          }
-        </style>
-        <div style="max-width: 500px; margin: 30px auto 0; position: relative;">
-          <input type="text" id="search-input" placeholder="Cari artikel..." style="width: 100%; padding: 12px 45px 12px 20px; border-radius: 30px; border: 1px solid #cbd5e1; font-size: 1rem; outline: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); transition: all 0.3s ease; box-sizing: border-box;">
-          <i class="fa-solid fa-search" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 1.1rem;"></i>
-        </div>
+      <div class="editorial-eyebrow"><i class="fa-solid fa-newspaper"></i> JURNAL &amp; PANDUAN WISATA</div>
+      <h1>Blog Wisata <em>Pulau Lombok</em></h1>
+      <p>Panduan perjalanan, rekomendasi destinasi tersembunyi, dan tips sewa armada di Lombok langsung dari tim lokal kami.</p>
+
+      <style>
+        #search-input:focus {
+          border-color: var(--accent-gold, #B87333);
+          box-shadow: 0 0 0 3px rgba(184, 115, 51, 0.25);
+        }
+      </style>
+      <div style="max-width: 520px; margin: 26px auto 0; position: relative;">
+        <input type="text" id="search-input" placeholder="Cari artikel atau destinasi..." style="width: 100%; padding: 13px 46px 13px 20px; border-radius: 10px; border: 1px solid rgba(230,224,212,0.3); background: #FDFBF7; color: #131D24; font-size: 0.96rem; outline: none; transition: all 0.25s ease; box-sizing: border-box;">
+        <i class="fa-solid fa-search" style="position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #52606D; font-size: 1rem;"></i>
       </div>
+    </div>
+  </header>
+
+  <section class="editorial-surface-section">
+    <div class="container">
 
       <div id="blog-container" class="blog-grid">
         <div class="skeleton-card" style="border-radius: 16px; overflow: hidden;">

@@ -652,6 +652,103 @@ ul {
   box-shadow: 0 20px 44px -16px rgba(16, 33, 38, 0.35);
 }
 
+/* Shared Editorial Coastal Luxury Sub-Page Header & Surfaces */
+.editorial-page-header {
+  background: #102126;
+  color: #FAF8F4;
+  padding: 132px 0 64px;
+  border-bottom: 1px solid rgba(184, 115, 51, 0.3);
+  text-align: center;
+}
+
+.editorial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #E7C18E;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent-gold);
+  margin-bottom: 16px;
+}
+
+.editorial-page-header h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #FFFFFF;
+  margin-bottom: 14px;
+}
+
+.editorial-page-header h1 em {
+  font-style: italic;
+  color: #A7DFCF;
+}
+
+.editorial-page-header p {
+  color: rgba(250, 248, 244, 0.82);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 640px;
+  margin: 0 auto 22px;
+}
+
+.editorial-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: rgba(250, 248, 244, 0.65);
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 248, 244, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.editorial-breadcrumb a {
+  color: rgba(250, 248, 244, 0.85);
+}
+
+.editorial-breadcrumb a:hover {
+  color: #E7C18E;
+}
+
+.editorial-surface-section {
+  background: var(--bg-light);
+  padding: 56px 0 84px;
+}
+
+.editorial-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: var(--shadow-sm);
+}
+
+.editorial-panel h2,
+.editorial-panel h3,
+.editorial-panel h4 {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--text-dark);
+}
+
+@media (max-width: 640px) {
+  .editorial-page-header {
+    padding: 112px 0 48px;
+  }
+  .editorial-page-header h1 {
+    font-size: 2rem;
+  }
+  .editorial-panel {
+    padding: 26px 20px;
+  }
+}
+
 .member-concierge-body {
   display: flex;
   align-items: center;
