@@ -5923,14 +5923,20 @@ html.is-webview-app {
   -ms-overflow-style: none !important;
 }
 
-body.is-webview-app * {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+html.is-webview-app::-webkit-scrollbar,
+body.is-webview-app::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
-body.is-webview-app .section {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 600px;
+body.is-webview-app .hero-tag,
+body.is-webview-app .modal,
+body.is-webview-app .tour-modal-overlay,
+body.is-webview-app .ios-more-sheet-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 body.is-webview-app [data-aos] {
@@ -5939,22 +5945,11 @@ body.is-webview-app [data-aos] {
   transition: none !important;
 }
 
-html.is-webview-app,
-html.is-webview-app *,
-body.is-webview-app,
-body.is-webview-app * {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-html.is-webview-app::-webkit-scrollbar,
-html.is-webview-app *::-webkit-scrollbar,
-body.is-webview-app::-webkit-scrollbar,
-body.is-webview-app *::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
+body.is-webview-app .aira-beacon-dot,
+body.is-webview-app .aira-live-dot,
+body.is-webview-app #ai-chat-btn::before,
+body.is-webview-app #ai-chat-btn::after {
+  animation: none !important;
 }
 
 body.is-webview-app {

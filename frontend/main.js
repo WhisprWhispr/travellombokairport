@@ -4425,15 +4425,18 @@ window.cekStatusBooking = async (event, type = 'booking') => {
     }
 };
 
-// Navbar Scroll Effect
-window.addEventListener('scroll', () => {
-    const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-});
+// Navbar Scroll Effect (skip di WebView App Mode agar scroll tetap 60fps)
+if (!document.documentElement.classList.contains('is-webview-app')) {
+    window.addEventListener('scroll', () => {
+        const navbar = document.querySelector('.navbar');
+        if (!navbar) return;
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    }, { passive: true });
+}
 
 // Dynamic sub-layanan options
 window.updateSubLayanan = () => {
@@ -10791,7 +10794,7 @@ function initNavbarActiveIndicator() {
         .map(id => document.getElementById(id))
         .filter(Boolean);
 
-    if (sections.length > 0) {
+    if (sections.length > 0 && !document.documentElement.classList.contains('is-webview-app')) {
         let isTicking = false;
         window.addEventListener('scroll', () => {
             if (!isTicking) {

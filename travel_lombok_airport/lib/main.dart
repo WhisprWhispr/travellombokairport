@@ -64,11 +64,11 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
             -webkit-user-drag: none !important;
             user-drag: none !important;
           }
-          html, body, * {
+          html, body {
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
           }
-          html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+          html::-webkit-scrollbar, body::-webkit-scrollbar {
             display: none !important;
             width: 0 !important;
             height: 0 !important;
@@ -300,6 +300,18 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
     }
   }
 
+  Widget _buildWebViewWidget() {
+    if (Platform.isAndroid && _controller.platform is AndroidWebViewController) {
+      return WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(
+          controller: _controller.platform as AndroidWebViewController,
+          displayWithHybridComposition: true,
+        ),
+      );
+    }
+    return WebViewWidget(controller: _controller);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -313,7 +325,7 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
         body: Stack(
           children: [
             SafeArea(
-              child: WebViewWidget(controller: _controller),
+              child: _buildWebViewWidget(),
             ),
             if (_hasError)
               Positioned.fill(
