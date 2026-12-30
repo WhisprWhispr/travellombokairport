@@ -112,6 +112,42 @@ window.copyText = (text, btnElement, successHtml, defaultHtml, event) => {
                 document.body.style.pointerEvents = 'auto';
             }
 
+            // ====== APPLY DYNAMIC WEBSITE THEME IF ENABLED ======
+            window.applyDynamicWebsiteTheme = (settingsData) => {
+                const existingOverride = document.getElementById('dynamic-theme-overrides');
+                if (!settingsData || settingsData.themeEnabled !== true || !settingsData.themeColors) {
+                    if (existingOverride) existingOverride.remove();
+                    return;
+                }
+                const tc = settingsData.themeColors;
+                const root = document.documentElement.style;
+                if (tc.primaryGreen) root.setProperty('--primary-green', tc.primaryGreen);
+                if (tc.secondaryGreen) root.setProperty('--secondary-green', tc.secondaryGreen);
+                if (tc.primaryBlue) root.setProperty('--primary-blue', tc.primaryBlue);
+                if (tc.accentGold) root.setProperty('--accent-gold', tc.accentGold);
+                if (tc.bgLight) root.setProperty('--bg-light', tc.bgLight);
+
+                const styleEl = existingOverride || document.createElement('style');
+                styleEl.id = 'dynamic-theme-overrides';
+                styleEl.textContent = `
+                    .editorial-page-header,
+                    .contact-hero,
+                    .about-hero,
+                    .member-concierge-card,
+                    .footer {
+                        background: ${tc.headerBg || '#102126'} !important;
+                    }
+                    .btn-green:hover {
+                        background: ${tc.secondaryGreen || tc.primaryGreen || '#107E66'} !important;
+                    }
+                    .navbar {
+                        border-top: 3px solid ${tc.primaryGreen || '#0B5D4B'};
+                    }
+                `;
+                if (!existingOverride) document.head.appendChild(styleEl);
+            };
+            window.applyDynamicWebsiteTheme(data);
+
             // ====== STORE EVENT MODE SETTINGS GLOBALLY ======
             window.globalEventSettings = {
                 eventMode: data.eventMode === true,

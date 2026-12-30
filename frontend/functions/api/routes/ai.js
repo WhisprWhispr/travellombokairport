@@ -1102,4 +1102,69 @@ aiRoutes.post('/verify-access', async (c) => {
     }
 });
 
+// POST /api/ai/analyze-theme - Baca gambar tema & hasilkan palet warna Editorial Coastal Luxury
+aiRoutes.post('/analyze-theme', verifyToken, async (c) => {
+    try {
+        const { imageBase64 } = await c.req.json();
+        if (!imageBase64) {
+            return c.json({ success: false, message: 'Gambar tema tidak ditemukan' }, 400);
+        }
+
+        const apiKey = c.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return c.json({ success: false, message: 'GEMINI_API_KEY belum dikonfigurasi' }, 500);
+        }
+
+        const base64Data = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+        const prompt = `Analisa gambar tema ini dan buatkan palet warna website bergaya Editorial Luxury yang harmonis, elegan, dan memiliki kontras teks yang nyaman dibaca.
+Keluarkan HANYA JSON murni (tanpa markdown/backtick) dengan struktur persis berikut:
+{
+  "themeName": "Nama singkat suasana tema dalam Bahasa Indonesia (2-4 kata)",
+  "primaryGreen": "#HEX warna utama tombol & aksen dominan (gelap/kaya, kontras bagus dengan teks putih, misal #0B5D4B atau #9B1C1C)",
+  "secondaryGreen": "#HEX variasi sedikit lebih terang dari primaryGreen",
+  "primaryBlue": "#HEX warna sekunder yang harmonis dan gelap",
+  "accentGold": "#HEX warna aksen hangat/emas/tembaga untuk garis tipis & label",
+  "bgLight": "#HEX warna latar belakang sangat terang/lembut bernuansa tema (misal #F7F4EE, harus tetap sangat terang agar teks hitam terbaca jelas)",
+  "headerBg": "#HEX warna latar belakang gelap elegan untuk header/footer (misal #102126, harus gelap agar teks putih terbaca jelas)"
+}`;
+
+        const models = ['gemini-2.5-flash', 'gemini-3.7-flash', 'gemini-3.1-flash-lite'];
+        const requestBody = JSON.stringify({
+            contents: [{
+                parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType, data: base64Data } }
+                ]
+            }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+        });
+
+        for (const model of models) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: requestBody
+            });
+            if (!res.ok) continue;
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                const parsed = JSON.parse(jsonMatch[0]);
+                return c.json({ success: true, theme: parsed });
+            }
+        }
+
+        return c.json({ success: false, message: 'AI tidak mengembalikan palet warna yang valid' }, 502);
+    } catch (err) {
+        console.error('Error analyzing theme image:', err);
+        return c.json({ success: false, message: err.message }, 500);
+    }
+});
+
 export default aiRoutes;

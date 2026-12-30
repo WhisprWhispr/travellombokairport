@@ -2779,6 +2779,34 @@ window.fetchGlobalSettings = async () => {
                 if (gActions) gActions.style.display = 'block';
             }
             // ====== END GREETING ======
+
+            // ====== THEME MODE / TEMA WEBSITE ======
+            const themeToggle = document.getElementById('setting-theme-mode');
+            if (themeToggle) {
+                themeToggle.checked = data.themeEnabled === true;
+                window.toggleThemeModeUI();
+            }
+            if (document.getElementById('setting-theme-preset') && data.themePreset) {
+                document.getElementById('setting-theme-preset').value = data.themePreset;
+            }
+            if (document.getElementById('setting-theme-name') && data.themeName) {
+                document.getElementById('setting-theme-name').value = data.themeName;
+            }
+            if (data.themeColors) {
+                const c = data.themeColors;
+                if (document.getElementById('theme-color-primary') && c.primaryGreen) document.getElementById('theme-color-primary').value = c.primaryGreen;
+                if (document.getElementById('theme-color-secondary') && c.secondaryGreen) document.getElementById('theme-color-secondary').value = c.secondaryGreen;
+                if (document.getElementById('theme-color-blue') && c.primaryBlue) document.getElementById('theme-color-blue').value = c.primaryBlue;
+                if (document.getElementById('theme-color-gold') && c.accentGold) document.getElementById('theme-color-gold').value = c.accentGold;
+                if (document.getElementById('theme-color-bg') && c.bgLight) document.getElementById('theme-color-bg').value = c.bgLight;
+                if (document.getElementById('theme-color-header') && c.headerBg) document.getElementById('theme-color-header').value = c.headerBg;
+            }
+            if (document.getElementById('setting-theme-image-url') && data.themeImage) {
+                document.getElementById('setting-theme-image-url').value = data.themeImage;
+                const tPrev = document.getElementById('theme-img-preview');
+                if (tPrev) tPrev.innerHTML = `<img src="${data.themeImage}" style="width:100%; height:100%; object-fit:cover;">`;
+            }
+            // ====== END THEME MODE ======
         }
     } catch (e) {
         console.error("Error fetching settings:", e);
@@ -2884,6 +2912,158 @@ window.removeGreetingImage = () => {
     }
     const actions = document.getElementById('greeting-image-actions');
     if (actions) actions.style.display = 'none';
+};
+
+// ====== THEME MODE & AI IMAGE ANALYZER ======
+window.toggleThemeModeUI = () => {
+    const toggle = document.getElementById('setting-theme-mode');
+    const details = document.getElementById('theme-mode-details');
+    const offInfo = document.getElementById('theme-mode-off-info');
+    const onInfo = document.getElementById('theme-mode-on-info');
+    if (!toggle) return;
+    const isOn = toggle.checked;
+    if (details) details.style.display = isOn ? 'block' : 'none';
+    if (offInfo) offInfo.style.display = isOn ? 'none' : 'block';
+    if (onInfo) onInfo.style.display = isOn ? 'block' : 'none';
+};
+
+window.markThemeCustom = () => {
+    const sel = document.getElementById('setting-theme-preset');
+    if (sel) sel.value = 'custom_ai';
+};
+
+window.applyThemePreset = (presetKey) => {
+    const presets = {
+        default: {
+            themeName: 'Editorial Coastal Luxury',
+            primaryGreen: '#0B5D4B', secondaryGreen: '#107E66', primaryBlue: '#0F3D5E',
+            accentGold: '#B87333', bgLight: '#F7F4EE', headerBg: '#102126'
+        },
+        tahun_baru: {
+            themeName: 'Tahun Baru (Midnight & Gold)',
+            primaryGreen: '#1E3A5F', secondaryGreen: '#2C5282', primaryBlue: '#0F172A',
+            accentGold: '#C99A3B', bgLight: '#F5F6FA', headerBg: '#0B1324'
+        },
+        idul_fitri: {
+            themeName: 'Idul Fitri (Ketupat Emerald)',
+            primaryGreen: '#0A543E', secondaryGreen: '#0F7657', primaryBlue: '#134E4A',
+            accentGold: '#C89B3C', bgLight: '#F4F8F4', headerBg: '#0B2B22'
+        },
+        idul_adha: {
+            themeName: 'Idul Adha (Desert Olive & Bronze)',
+            primaryGreen: '#14532D', secondaryGreen: '#166534', primaryBlue: '#365314',
+            accentGold: '#B45309', bgLight: '#FAF7F0', headerBg: '#1A2418'
+        },
+        natal: {
+            themeName: 'Natal (Pine & Crimson)',
+            primaryGreen: '#14452F', secondaryGreen: '#1E6042', primaryBlue: '#7F1D1D',
+            accentGold: '#C89B3C', bgLight: '#FAF6F2', headerBg: '#1B1114'
+        },
+        tujuh_belas: {
+            themeName: '17 Agustus (Merah Putih & Emas)',
+            primaryGreen: '#991B1B', secondaryGreen: '#B91C1C', primaryBlue: '#7F1D1D',
+            accentGold: '#C27833', bgLight: '#FAF6F5', headerBg: '#280D0D'
+        },
+        nyepi: {
+            themeName: 'Nyepi (Serene Charcoal)',
+            primaryGreen: '#27272A', secondaryGreen: '#3F3F46', primaryBlue: '#18181B',
+            accentGold: '#B47B44', bgLight: '#F6F5F1', headerBg: '#141416'
+        }
+    };
+    const p = presets[presetKey];
+    if (!p) return;
+    if (document.getElementById('setting-theme-name')) document.getElementById('setting-theme-name').value = p.themeName;
+    if (document.getElementById('theme-color-primary')) document.getElementById('theme-color-primary').value = p.primaryGreen;
+    if (document.getElementById('theme-color-secondary')) document.getElementById('theme-color-secondary').value = p.secondaryGreen;
+    if (document.getElementById('theme-color-blue')) document.getElementById('theme-color-blue').value = p.primaryBlue;
+    if (document.getElementById('theme-color-gold')) document.getElementById('theme-color-gold').value = p.accentGold;
+    if (document.getElementById('theme-color-bg')) document.getElementById('theme-color-bg').value = p.bgLight;
+    if (document.getElementById('theme-color-header')) document.getElementById('theme-color-header').value = p.headerBg;
+};
+
+// Client-side Canvas fallback extractor if AI API is unavailable
+function extractThemePaletteFromCanvas(dataUrl) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 24; canvas.height = 24;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 24, 24);
+            const data = ctx.getImageData(0, 0, 24, 24).data;
+            let r = 0, g = 0, b = 0, count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+            }
+            r = Math.round(r / count); g = Math.round(g / count); b = Math.round(b / count);
+            const toHex = (n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+            const darkPrimary = `#${toHex(Math.round(r * 0.45))}${toHex(Math.round(g * 0.45))}${toHex(Math.round(b * 0.45))}`;
+            const secPrimary = `#${toHex(Math.round(r * 0.58))}${toHex(Math.round(g * 0.58))}${toHex(Math.round(b * 0.58))}`;
+            const headerBg = `#${toHex(Math.round(r * 0.22))}${toHex(Math.round(g * 0.22))}${toHex(Math.round(b * 0.22))}`;
+            resolve({
+                themeName: 'Tema Ekstrak Gambar',
+                primaryGreen: darkPrimary,
+                secondaryGreen: secPrimary,
+                primaryBlue: darkPrimary,
+                accentGold: '#B87333',
+                bgLight: '#F7F4EE',
+                headerBg: headerBg
+            });
+        };
+        img.src = dataUrl;
+    });
+}
+
+window.analyzeThemeImage = async (input) => {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        const preview = document.getElementById('theme-img-preview');
+        if (preview) preview.innerHTML = `<img src="${dataUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+
+        Swal.fire({
+            title: 'AI Membaca Gambar Tema...',
+            text: 'Menganalisa suasana dan menyusun palet warna yang harmonis.',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        let palette = null;
+        try {
+            const res = await fetch(`${API_URL}/ai/analyze-theme`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ imageBase64: dataUrl })
+            });
+            const json = await res.json();
+            if (res.ok && json.success && json.theme) {
+                palette = json.theme;
+            }
+        } catch (_) {}
+
+        if (!palette) {
+            palette = await extractThemePaletteFromCanvas(dataUrl);
+        }
+
+        if (document.getElementById('setting-theme-preset')) document.getElementById('setting-theme-preset').value = 'custom_ai';
+        if (document.getElementById('setting-theme-name')) document.getElementById('setting-theme-name').value = palette.themeName || 'Tema AI Kustom';
+        if (document.getElementById('theme-color-primary') && palette.primaryGreen) document.getElementById('theme-color-primary').value = palette.primaryGreen;
+        if (document.getElementById('theme-color-secondary') && palette.secondaryGreen) document.getElementById('theme-color-secondary').value = palette.secondaryGreen;
+        if (document.getElementById('theme-color-blue') && palette.primaryBlue) document.getElementById('theme-color-blue').value = palette.primaryBlue;
+        if (document.getElementById('theme-color-gold') && palette.accentGold) document.getElementById('theme-color-gold').value = palette.accentGold;
+        if (document.getElementById('theme-color-bg') && palette.bgLight) document.getElementById('theme-color-bg').value = palette.bgLight;
+        if (document.getElementById('theme-color-header') && palette.headerBg) document.getElementById('theme-color-header').value = palette.headerBg;
+
+        Swal.fire({
+            icon: 'success',
+            title: 'Tema Berhasil Dibaca AI!',
+            text: `Palet "${palette.themeName || 'Kustom'}" siap diterapkan. Jangan lupa tekan "Simpan & Terapkan Tema Website".`,
+            confirmButtonColor: palette.primaryGreen || '#0B5D4B'
+        });
+    };
+    reader.readAsDataURL(file);
 };
 
 // Toggle UI for Coming Soon Event
@@ -3212,6 +3392,21 @@ window.saveGlobalSettings = async () => {
     const greetingBtnText = document.getElementById('setting-greeting-btn-text') ? document.getElementById('setting-greeting-btn-text').value.trim() : '';
     let greetingImage = document.getElementById('setting-greeting-image-url') ? document.getElementById('setting-greeting-image-url').value : '';
     const greetingImageInput = document.getElementById('setting-greeting-image');
+
+    // ====== THEME MODE ======
+    const themeEnabled = document.getElementById('setting-theme-mode') ? document.getElementById('setting-theme-mode').checked : false;
+    const themePreset = document.getElementById('setting-theme-preset') ? document.getElementById('setting-theme-preset').value : 'default';
+    const themeName = document.getElementById('setting-theme-name') ? document.getElementById('setting-theme-name').value.trim() : '';
+    const themeColors = {
+        primaryGreen: document.getElementById('theme-color-primary')?.value || '#0B5D4B',
+        secondaryGreen: document.getElementById('theme-color-secondary')?.value || '#107E66',
+        primaryBlue: document.getElementById('theme-color-blue')?.value || '#0F3D5E',
+        accentGold: document.getElementById('theme-color-gold')?.value || '#B87333',
+        bgLight: document.getElementById('theme-color-bg')?.value || '#F7F4EE',
+        headerBg: document.getElementById('theme-color-header')?.value || '#102126'
+    };
+    let themeImage = document.getElementById('setting-theme-image-url') ? document.getElementById('setting-theme-image-url').value : '';
+    const themeImageInput = document.getElementById('setting-theme-image');
     
     try {
         Swal.fire({title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => {Swal.showLoading()}});
@@ -3240,6 +3435,15 @@ window.saveGlobalSettings = async () => {
             greetingImage = await uploadAdminFileToCloudinary(greetingImageInput.files[0]);
             if (document.getElementById('setting-greeting-image-url')) {
                 document.getElementById('setting-greeting-image-url').value = greetingImage;
+            }
+        }
+
+        // Upload Theme image if selected
+        if (themeImageInput && themeImageInput.files.length > 0) {
+            Swal.update({title: 'Mengunggah gambar tema...'});
+            themeImage = await uploadAdminFileToCloudinary(themeImageInput.files[0]);
+            if (document.getElementById('setting-theme-image-url')) {
+                document.getElementById('setting-theme-image-url').value = themeImage;
             }
         }
 
@@ -3273,7 +3477,12 @@ window.saveGlobalSettings = async () => {
                 greetingTitle: greetingTitle,
                 greetingMessage: greetingMessage,
                 greetingBtnText: greetingBtnText,
-                greetingImage: greetingImage
+                greetingImage: greetingImage,
+                themeEnabled: themeEnabled,
+                themePreset: themePreset,
+                themeName: themeName,
+                themeColors: themeColors,
+                themeImage: themeImage
             })
         });
         if (res.ok) {

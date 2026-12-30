@@ -685,6 +685,103 @@
               </div>
             </div>
 
+            <!-- THEME MODE / TEMA WEBSITE OTOMATIS SECTION -->
+            <div class="form-group mb-4 pb-4" style="border-bottom: 1px solid #e2e8f0; background: #FDFBF7; border-radius: 12px; padding: 20px; border: 2px solid #B87333;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 15px;">
+                <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+                  <div style="width: 40px; height: 40px; flex-shrink: 0; background: #102126; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-palette" style="color: #E7C18E; font-size: 1.1rem;"></i>
+                  </div>
+                  <div style="min-width: 0;">
+                    <div style="font-weight: 700; color: #131D24; font-size: 1.1rem; line-height: 1.2; margin-bottom: 4px;">Mode Tema Website Otomatis (Hari Raya &amp; AI)</div>
+                    <div style="font-size: 0.8rem; color: #52606D; line-height: 1.4;">Ubah palet warna seluruh website sesuai momen (Tahun Baru, Idul Fitri, Idul Adha, Natal, 17 Agustus) atau upload gambar agar AI membaca &amp; membuatkan temanya</div>
+                  </div>
+                </div>
+                <label class="switch" style="flex-shrink: 0; margin-top: 4px;">
+                  <input type="checkbox" id="setting-theme-mode" onchange="window.toggleThemeModeUI(); window.saveGlobalSettings();">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div id="theme-mode-details" style="display: none; margin-top: 15px; border-top: 1px dashed #D2C9B8; padding-top: 15px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                  <div class="form-group mb-0">
+                    <label style="font-weight: 600; color: #131D24; font-size: 0.9rem;"><i class="fa-solid fa-swatchbook"></i> Pilih Tema Preset</label>
+                    <select id="setting-theme-preset" class="form-control" style="margin-top: 5px; border: 1px solid #B87333; background: white;" onchange="window.applyThemePreset(this.value)">
+                      <option value="default">Normal (Editorial Coastal Luxury)</option>
+                      <option value="tahun_baru">Tahun Baru (Midnight Indigo &amp; Gold)</option>
+                      <option value="idul_fitri">Idul Fitri (Ketupat Emerald &amp; Gold)</option>
+                      <option value="idul_adha">Idul Adha (Desert Olive &amp; Bronze)</option>
+                      <option value="natal">Natal (Pine Forest &amp; Crimson)</option>
+                      <option value="tujuh_belas">17 Agustus / Kemerdekaan (Merah &amp; Emas)</option>
+                      <option value="nyepi">Nyepi (Serene Charcoal &amp; Sandstone)</option>
+                      <option value="custom_ai">Hasil Analisa Gambar AI / Kustom</option>
+                    </select>
+                  </div>
+                  <div class="form-group mb-0">
+                    <label style="font-weight: 600; color: #131D24; font-size: 0.9rem;"><i class="fa-solid fa-tag"></i> Nama Tema Aktif</label>
+                    <input type="text" id="setting-theme-name" placeholder="Contoh: Nuansa Tahun Baru 2027" class="form-control" style="margin-top: 5px; border: 1px solid #cbd5e1; background: white;">
+                  </div>
+                </div>
+
+                <!-- Upload Gambar Tema untuk Dianalisa AI -->
+                <div class="form-group mb-3" style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 10px; padding: 14px;">
+                  <label style="font-weight: 700; color: #0B5D4B; font-size: 0.9rem;"><i class="fa-solid fa-wand-magic-sparkles"></i> Upload Gambar Tema (AI Otomatis Baca &amp; Ubah Warna)</label>
+                  <div style="margin-top: 8px; display: flex; align-items: flex-start; gap: 15px; flex-wrap: wrap;">
+                    <div id="theme-img-preview" style="width: 180px; height: 100px; flex-shrink: 0; border-radius: 8px; border: 1.5px dashed #B87333; display: flex; align-items: center; justify-content: center; background: #FAF8F4; overflow: hidden;">
+                      <span style="color: #64748b; font-size: 0.76rem; text-align: center; padding: 8px;"><i class="fa-solid fa-image" style="font-size:1.3rem; display:block; margin-bottom:4px; opacity:0.6;"></i>Belum ada gambar</span>
+                    </div>
+                    <div style="flex: 1; min-width: 220px;">
+                      <input type="file" id="setting-theme-image" accept="image/*" class="form-control" style="border: 1px solid #cbd5e1; background: white; padding: 7px; width: 100%; box-sizing: border-box;" onchange="window.analyzeThemeImage(this)">
+                      <p style="font-size: 0.76rem; color: #52606D; margin-top: 6px; line-height: 1.45;">
+                        Pilih poster atau foto suasana (misal poster Lebaran, Natal, 17 Agustus, atau Tahun Baru). Begitu diunggah, AI langsung membaca warna dominannya dan mengisi palet warna di bawah secara otomatis.
+                      </p>
+                      <input type="hidden" id="setting-theme-image-url">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 6 Color Pickers -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Warna Utama (Tombol)</label>
+                    <input type="color" id="theme-color-primary" value="#0B5D4B" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Warna Sekunder</label>
+                    <input type="color" id="theme-color-secondary" value="#107E66" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Warna Aksen Judul</label>
+                    <input type="color" id="theme-color-blue" value="#0F3D5E" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Warna Emas / Garis</label>
+                    <input type="color" id="theme-color-gold" value="#B87333" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Latar Terang</label>
+                    <input type="color" id="theme-color-bg" value="#F7F4EE" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                  <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #334155;">Header &amp; Footer Gelap</label>
+                    <input type="color" id="theme-color-header" value="#102126" class="form-control" style="height: 38px; padding: 2px; cursor: pointer;" onchange="window.markThemeCustom()">
+                  </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="window.saveGlobalSettings()" style="width: 100%; background: #B87333; border-color: #B87333; border-radius: 8px; font-weight: bold; padding: 12px;">
+                  <i class="fa-solid fa-save"></i> Simpan &amp; Terapkan Tema Website
+                </button>
+              </div>
+
+              <div id="theme-mode-off-info" style="margin-top: 10px;">
+                <p style="margin: 0; font-size: 0.85rem; color: #52606D; font-weight: 500;">Status Saat Ini: <span style="color: #ef4444; font-weight: 700;">Tidak Aktif (Menggunakan tema standar Editorial Coastal Luxury)</span></p>
+              </div>
+              <div id="theme-mode-on-info" style="display: none; margin-top: 10px; background: #102126; color: #FAF8F4; padding: 10px 15px; border-radius: 8px; border-left: 3px solid #B87333;">
+                <p style="margin: 0; font-size: 0.85rem;"><i class="fa-solid fa-palette" style="color: #E7C18E;"></i> <strong>TEMA KHUSUS AKTIF!</strong> Warna seluruh website otomatis berubah mengikuti tema terpilih.</p>
+              </div>
+            </div>
+
             <!-- COMING SOON EVENT SECTION -->
             <div class="form-group mb-4 pb-4" style="border-bottom: 1px solid #e2e8f0; background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 12px; padding: 20px; border: 2px solid #22c55e;">
               <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 15px;">

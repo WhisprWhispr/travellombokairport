@@ -881,4 +881,57 @@ router.post('/verify-access', async (req, res) => {
     }
 });
 
+// POST /api/ai/analyze-theme - Baca gambar tema & hasilkan palet warna
+router.post('/analyze-theme', verifyToken, async (req, res) => {
+    try {
+        const { imageBase64 } = req.body;
+        if (!imageBase64) {
+            return res.status(400).json({ success: false, message: 'Gambar tema tidak ditemukan' });
+        }
+
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ success: false, message: 'GEMINI_API_KEY belum dikonfigurasi' });
+        }
+
+        const base64Data = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const mimeMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+        const prompt = `Analisa gambar tema ini dan buatkan palet warna website bergaya Editorial Luxury yang harmonis dan nyaman dibaca.
+Keluarkan HANYA JSON murni (tanpa markdown) dengan struktur:
+{
+  "themeName": "Nama singkat tema (2-4 kata)",
+  "primaryGreen": "#HEX warna utama tombol (gelap/kaya)",
+  "secondaryGreen": "#HEX variasi lebih terang",
+  "primaryBlue": "#HEX warna sekunder gelap",
+  "accentGold": "#HEX warna aksen hangat",
+  "bgLight": "#HEX warna latar sangat terang",
+  "headerBg": "#HEX warna header/footer gelap"
+}`;
+
+        const models = ['gemini-2.5-flash', 'gemini-3.7-flash', 'gemini-3.1-flash-lite'];
+        for (const model of models) {
+            try {
+                const resp = await axios.post(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+                    {
+                        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
+                        generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+                    }
+                );
+                const rawText = resp.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    return res.json({ success: true, theme: JSON.parse(jsonMatch[0]) });
+                }
+            } catch (_) {}
+        }
+
+        return res.status(502).json({ success: false, message: 'Gagal menganalisa gambar tema dengan AI' });
+    } catch (err) {
+        return res.status(500).json({ success: false, message: err.message });
+    }
+});
+
 module.exports = router;
