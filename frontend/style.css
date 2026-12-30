@@ -6060,7 +6060,7 @@ body.is-webview-app #ai-chat-widget {
   z-index: 9990;
   height: calc(54px + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) 14px 0;
-  background: rgba(253, 251, 247, 0.94);
+  background: rgba(253, 251, 247, 0.98);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid #E6E0D4;
@@ -6074,8 +6074,9 @@ body.is-webview-app #ai-chat-widget {
 .ios-topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 72px;
+  gap: 6px;
+  min-width: 52px;
+  flex-shrink: 0;
 }
 
 .ios-topbar-right {
@@ -6105,13 +6106,14 @@ body.is-webview-app #ai-chat-widget {
 
 .ios-topbar-title {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: #131D24;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 0 6px;
 }
 
 .ios-topbar-action {

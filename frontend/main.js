@@ -10225,7 +10225,7 @@ window.initWebViewIosShell = () => {
             '/syarat': 'Syarat & Ketentuan',
             '/kebijakan': 'Kebijakan Privasi'
         };
-        let activeTitle = 'Travel Lombok';
+        let activeTitle = 'Travel Lombok Airport';
         for (const [key, val] of Object.entries(pageTitles)) {
             if (path.includes(key)) { activeTitle = val; break; }
         }
