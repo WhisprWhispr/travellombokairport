@@ -1155,18 +1155,38 @@ window.getItemCategoryMeta = (itemOrName, optCategory = '') => {
 
 // Fetch items from backend
 const fetchItems = async (category = null) => {
-    try {
-        let url = `${API_URL}/items?_t=${new Date().getTime()}`;
-        if (category) {
-            url += `&category=${category}`;
+    const cacheKey = category ? `tl_cached_items_${category}` : 'tl_cached_items_all';
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            let url = `${API_URL}/items?_t=${Date.now()}`;
+            if (category) {
+                url += `&category=${encodeURIComponent(category)}`;
+            }
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            if (Array.isArray(data) && data.length > 0) {
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                } catch (_) {}
+                return data;
+            }
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            console.error(`Error fetching items (attempt ${attempt + 1}):`, error);
+            if (attempt === 0) {
+                await new Promise(r => setTimeout(r, 500));
+            }
         }
-        const response = await fetch(url, { cache: 'no-store' });
-        if (!response.ok) throw new Error('Network response was not ok');
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching items:', error);
-        return [];
     }
+    try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+    } catch (_) {}
+    return [];
 };
 
 // Parse newlines to array
@@ -3427,6 +3447,9 @@ const init = async () => {
     globalItems = await fetchItems();
     const validFetched = (globalItems && Array.isArray(globalItems)) ? globalItems.filter(i => Number(i.price || 0) > 0 && !i.isParent) : [];
     window.globalItems = validFetched.length > 0 ? validFetched : DEFAULT_ITEMS_FALLBACK;
+    if (!Array.isArray(globalItems) || globalItems.length === 0) {
+        globalItems = window.globalItems;
+    }
     // Re-render chat history if chat was initialized before fetch completed
     if (document.getElementById('chat-messages') && typeof chatHistory !== 'undefined' && chatHistory.length > 0) {
         window.renderChatHistory();
