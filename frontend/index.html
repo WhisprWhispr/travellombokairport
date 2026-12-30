@@ -88,8 +88,138 @@
       color: #FAF8F4 !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 28px 24px 32px !important;
+      padding: calc(28px + env(safe-area-inset-top, 0px)) 24px calc(32px + env(safe-area-inset-bottom, 0px)) !important;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      opacity: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    html.is-webview-splash-active #ios-webview-welcome.closing {
+      opacity: 0 !important;
+      transform: scale(1.03) !important;
+      pointer-events: none !important;
+    }
+    #ios-webview-welcome .ios-splash-inner {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 28px;
+      animation: iosSplashRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #ios-webview-welcome .ios-splash-logo-wrap {
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 18px;
+      border-radius: 26px;
+      background: #FFFFFF;
+      border: 2px solid rgba(250, 248, 244, 0.9);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    #ios-webview-welcome .ios-splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    #ios-webview-welcome .ios-splash-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #F3D19C;
+      margin-bottom: 6px;
+    }
+    #ios-webview-welcome .ios-splash-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+    #ios-webview-welcome .ios-splash-subtitle {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: rgba(250, 248, 244, 0.84);
+      margin: 0;
+    }
+    #ios-webview-welcome .ios-splash-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    #ios-webview-welcome .ios-splash-highlights span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FAF8F4;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    #ios-webview-welcome .ios-splash-highlights span i {
+      color: #F3D19C;
+    }
+    #ios-webview-welcome .ios-splash-footer {
+      width: 100%;
+      max-width: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    #ios-webview-welcome .ios-splash-progress {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+    #ios-webview-welcome .ios-splash-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F3D19C, #FFFFFF);
+      animation: iosSplashLoad 4.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    #ios-webview-welcome .ios-splash-status {
+      font-size: 0.76rem;
+      color: rgba(250, 248, 244, 0.72);
+      margin: 0;
+    }
+    #ios-webview-welcome .ios-splash-skip {
+      margin-top: 2px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    @keyframes iosSplashRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes iosSplashLoad {
+      from { width: 0%; }
+      to { width: 100%; }
     }
   </style>
 
