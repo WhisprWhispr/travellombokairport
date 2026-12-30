@@ -5918,6 +5918,26 @@ html.is-webview-app {
   overflow-x: clip !important;
   overflow-y: visible !important;
   height: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html.is-webview-app,
+html.is-webview-app *,
+body.is-webview-app,
+body.is-webview-app * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html.is-webview-app::-webkit-scrollbar,
+html.is-webview-app *::-webkit-scrollbar,
+body.is-webview-app::-webkit-scrollbar,
+body.is-webview-app *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
 body.is-webview-app {
