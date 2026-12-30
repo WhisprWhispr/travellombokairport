@@ -1163,9 +1163,12 @@ const fetchItems = async (category = null) => {
         const response = await fetch(url, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        return Array.isArray(data) ? data : [];
+        if (!Array.isArray(data)) throw new Error('Invalid items payload');
+        window._itemsFetchFailed = false;
+        return data;
     } catch (error) {
         console.error('Error fetching items:', error);
+        window._itemsFetchFailed = true;
         return [];
     }
 };
@@ -3506,7 +3509,28 @@ const init = async () => {
         if (!container) return;
 
         if (items.length === 0) {
-            container.innerHTML = '<p class="text-center w-100" style="grid-column: 1/-1;">Belum ada data yang ditambahkan.</p>';
+            if (window._itemsFetchFailed) {
+                container.innerHTML = `
+                <div style="grid-column: 1/-1; background: #FDFBF7; border: 1px solid #E6E0D4; border-radius: 16px; padding: 28px 20px; text-align: center; max-width: 560px; margin: 8px auto; box-shadow: 0 8px 24px -8px rgba(19,29,36,0.08);">
+                    <div style="width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <h4 style="margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; color: #131D24;">Mohon Maaf, Server Sedang Sibuk</h4>
+                    <p style="margin: 0 0 16px; font-size: 0.88rem; line-height: 1.6; color: #52606D;">
+                        Saat ini server sedang melayani permintaan dalam jumlah tinggi sehingga daftar layanan belum dapat dimuat. Silakan coba muat ulang beberapa saat lagi atau hubungi tim kami via WhatsApp untuk bantuan pemesanan instan.
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                        <button type="button" onclick="window.location.reload()" style="padding: 9px 18px; border-radius: 10px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #131D24; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-rotate-right"></i> Muat Ulang
+                        </button>
+                        <a href="https://wa.me/6289676963255" target="_blank" style="padding: 9px 18px; border-radius: 10px; background: var(--primary-green); color: #FFFFFF; font-weight: 700; font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-brands fa-whatsapp"></i> Hubungi CS via WhatsApp
+                        </a>
+                    </div>
+                </div>`;
+            } else {
+                container.innerHTML = '<p class="text-center w-100" style="grid-column: 1/-1;">Belum ada data yang ditambahkan.</p>';
+            }
             return;
         }
 
