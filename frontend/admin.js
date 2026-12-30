@@ -4734,23 +4734,25 @@ const INACTIVITY_LIMIT = 15 * 60 * 1000; // 15 minutes
 const resetInactivityTimer = () => {
     clearTimeout(inactivityTimer);
     // Only run timer if admin is logged in
-    if (localStorage.getItem('adminToken') || localStorage.getItem('auth_token')) {
+    if (localStorage.getItem('adminToken')) {
         inactivityTimer = setTimeout(autoLogout, INACTIVITY_LIMIT);
     }
 };
 
-const autoLogout = () => {
+const autoLogout = async () => {
+    await logSessionActivity('logout').catch(() => {});
+    authToken = null;
     localStorage.removeItem('adminToken');
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+    localStorage.removeItem('adminEmail');
+    sessionStorage.removeItem('adminSessionActive');
     
     Swal.fire({
         icon: 'warning',
-        title: 'Sesi Berakhir',
+        title: 'Sesi Admin Berakhir',
         text: 'Anda telah logout otomatis karena tidak ada aktivitas (idle) selama 15 menit untuk keamanan.',
-        confirmButtonColor: '#22c55e'
+        confirmButtonColor: '#0B5D4B'
     }).then(() => {
-        window.location.href = '/login.html';
+        checkAuth();
     });
 };
 
