@@ -10228,10 +10228,19 @@ window.initWebViewIosShell = () => {
             '/syarat': 'Syarat & Ketentuan',
             '/kebijakan': 'Kebijakan Privasi'
         };
+        let activeTitleHtml = '';
         let activeTitle = 'Travel Lombok Airport';
         for (const [key, val] of Object.entries(pageTitles)) {
             if (path.includes(key)) { activeTitle = val; break; }
         }
+        if (activeTitle === 'Travel Lombok Airport') {
+            activeTitleHtml = `<span style="color: var(--primary-green);">Travel Lombok</span> <span style="color: var(--primary-blue);">Airport</span>`;
+        } else {
+            activeTitleHtml = activeTitle;
+        }
+
+        const currentCurr = localStorage.getItem('app_currency') || 'IDR';
+        const savedLang = (document.cookie.match(/googtrans=\/id\/([^;]+)/)?.[1]) || 'id';
 
         const topbar = document.createElement('header');
         topbar.id = 'ios-app-topbar';
@@ -10246,7 +10255,7 @@ window.initWebViewIosShell = () => {
                     <img src="/logo.png" alt="Logo" class="ios-topbar-logo">
                 `}
             </div>
-            <div class="ios-topbar-title">${activeTitle}</div>
+            <div class="ios-topbar-title">${activeTitleHtml}</div>
             <div class="ios-topbar-right">
                 <a href="https://wa.me/6289676963255" target="_blank" class="ios-topbar-action" aria-label="WhatsApp">
                     <i class="fa-brands fa-whatsapp"></i>
@@ -10257,6 +10266,40 @@ window.initWebViewIosShell = () => {
             </div>
         `;
         document.body.prepend(topbar);
+
+        // 1b. Bar Pilihan Bahasa & Mata Uang di WebView (langsung terlihat & bisa diganti kapan saja)
+        if (!document.getElementById('ios-webview-lang-curr-bar')) {
+            const prefBar = document.createElement('div');
+            prefBar.id = 'ios-webview-lang-curr-bar';
+            prefBar.className = 'ios-webview-pref-bar';
+            prefBar.innerHTML = `
+                <label class="ios-pref-pill">
+                    <i class="fa-solid fa-globe"></i>
+                    <select aria-label="Pilih Bahasa" onchange="window.handleWebViewLangChange(this.value)">
+                        <option value="id|ID" ${savedLang === 'id' ? 'selected' : ''}>🇮🇩 Indonesia</option>
+                        <option value="en|EN" ${savedLang === 'en' ? 'selected' : ''}>🇬🇧 English</option>
+                        <option value="zh-CN|ZH" ${savedLang === 'zh-CN' ? 'selected' : ''}>🇨🇳 Mandarin</option>
+                        <option value="ar|AR" ${savedLang === 'ar' ? 'selected' : ''}>🇸🇦 Arabic</option>
+                        <option value="ms|MS" ${savedLang === 'ms' ? 'selected' : ''}>🇲🇾 Malaysia</option>
+                    </select>
+                </label>
+                <label class="ios-pref-pill">
+                    <i class="fa-solid fa-coins"></i>
+                    <select aria-label="Pilih Mata Uang" onchange="if(window.changeCurrency) window.changeCurrency(this.value)">
+                        <option value="IDR" ${currentCurr === 'IDR' ? 'selected' : ''}>🇮🇩 IDR</option>
+                        <option value="USD" ${currentCurr === 'USD' ? 'selected' : ''}>🇺🇸 USD</option>
+                        <option value="AUD" ${currentCurr === 'AUD' ? 'selected' : ''}>🇦🇺 AUD</option>
+                        <option value="EUR" ${currentCurr === 'EUR' ? 'selected' : ''}>🇪🇺 EUR</option>
+                        <option value="SGD" ${currentCurr === 'SGD' ? 'selected' : ''}>🇸🇬 SGD</option>
+                        <option value="MYR" ${currentCurr === 'MYR' ? 'selected' : ''}>🇲🇾 MYR</option>
+                        <option value="GBP" ${currentCurr === 'GBP' ? 'selected' : ''}>🇬🇧 GBP</option>
+                        <option value="CNY" ${currentCurr === 'CNY' ? 'selected' : ''}>🇨🇳 CNY</option>
+                        <option value="JPY" ${currentCurr === 'JPY' ? 'selected' : ''}>🇯🇵 JPY</option>
+                    </select>
+                </label>
+            `;
+            topbar.insertAdjacentElement('afterend', prefBar);
+        }
     }
 
     // 2. Inject iOS Bottom Tab Bar
@@ -10462,6 +10505,16 @@ window.initWebViewOfflineGuard = () => {
     if (!navigator.onLine) renderOfflineOverlay();
     window.addEventListener('offline', renderOfflineOverlay);
     window.addEventListener('online', removeOfflineOverlay);
+};
+
+window.handleWebViewLangChange = (val) => {
+    const [langCode, label] = (val || 'id|ID').split('|');
+    if (typeof window.doGTranslate === 'function') {
+        window.doGTranslate(`id|${langCode}`);
+    }
+    if (typeof window.updateLangBtn === 'function') {
+        window.updateLangBtn(label);
+    }
 };
 
 window.openIosMoreSheet = () => {
