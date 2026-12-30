@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -94,6 +95,8 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
     })();
   ''';
 
+  static const MethodChannel _permissionChannel = MethodChannel('travel_lombok_airport/permissions');
+
   late final WebViewController _controller;
 
   bool _hasError = false;
@@ -134,7 +137,32 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
         ),
       );
 
+    final platformController = _controller.platform;
+    if (platformController is AndroidWebViewController) {
+      platformController.setGeolocationEnabled(true);
+      platformController.setGeolocationPermissionsPromptCallbacks(
+        onShowPrompt: (request) async {
+          final granted = await _requestLocationPermission();
+          return GeolocationPermissionsResponse(
+            allow: granted,
+            retain: true,
+          );
+        },
+      );
+    }
+
+    _requestLocationPermission();
     _checkConnectionAndLoad();
+  }
+
+  Future<bool> _requestLocationPermission() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      final result = await _permissionChannel.invokeMethod<bool>('requestLocationPermission');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
