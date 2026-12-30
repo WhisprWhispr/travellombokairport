@@ -6036,14 +6036,6 @@ body.is-webview-app #weather-widget-section {
   body.is-webview-app .section-title h2 {
     font-size: 1.65rem !important;
   }
-
-  body.is-webview-app .packages-grid,
-  body.is-webview-app .fleet-grid,
-  body.is-webview-app .services-grid,
-  body.is-webview-app .blog-grid {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
 }
 
 body.is-webview-app .editorial-page-header,
