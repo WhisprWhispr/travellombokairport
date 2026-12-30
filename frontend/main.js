@@ -10328,6 +10328,75 @@ window.initWebViewIosShell = () => {
         `;
         document.body.appendChild(sheet);
     }
+
+    // 4. Tampilkan Ucapan Selamat Datang Eksklusif WebView (1x per sesi aplikasi)
+    if (typeof window.showWebViewWelcomeModal === 'function') {
+        window.showWebViewWelcomeModal();
+    }
+};
+
+window.showWebViewWelcomeModal = () => {
+    if (sessionStorage.getItem('tl_webview_welcome_shown')) return;
+    sessionStorage.setItem('tl_webview_welcome_shown', '1');
+
+    if (document.getElementById('ios-webview-welcome')) return;
+
+    const hour = new Date().getHours();
+    let greetingTime = 'Selamat Datang';
+    if (hour >= 4 && hour < 11) greetingTime = 'Selamat Pagi';
+    else if (hour >= 11 && hour < 15) greetingTime = 'Selamat Siang';
+    else if (hour >= 15 && hour < 18) greetingTime = 'Selamat Sore';
+    else greetingTime = 'Selamat Malam';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'ios-webview-welcome';
+    overlay.className = 'ios-welcome-overlay';
+    overlay.onclick = (e) => {
+        if (e.target === overlay) window.closeWebViewWelcomeModal();
+    };
+
+    overlay.innerHTML = `
+        <div class="ios-welcome-card" role="dialog" aria-modal="true" aria-labelledby="ios-welcome-title">
+            <button type="button" class="ios-welcome-close" onclick="window.closeWebViewWelcomeModal()" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="ios-welcome-hero">
+                <div class="ios-welcome-logo-badge">
+                    <img src="/logo.png" alt="Travel Lombok Airport">
+                </div>
+                <div class="ios-welcome-eyebrow">${greetingTime}</div>
+                <h2 id="ios-welcome-title">Travel Lombok Airport</h2>
+            </div>
+            <div class="ios-welcome-body">
+                <p class="ios-welcome-desc">
+                    Nikmati layanan antar-jemput Bandara Internasional Lombok (BIL), sewa kendaraan terawat, dan paket wisata privat langsung dari aplikasi.
+                </p>
+                <div class="ios-welcome-chips">
+                    <span><i class="fa-solid fa-plane-arrival"></i> 24 Jam BIL</span>
+                    <span><i class="fa-solid fa-shield-halved"></i> Driver Berlisensi</span>
+                    <span><i class="fa-solid fa-tag"></i> Harga Transparan</span>
+                </div>
+                <div class="ios-welcome-actions">
+                    <button type="button" class="ios-welcome-btn-primary" onclick="window.closeWebViewWelcomeModal()">
+                        Mulai Jelajahi <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button type="button" class="ios-welcome-btn-secondary" onclick="window.closeWebViewWelcomeModal(); const el = document.getElementById('packages') || document.querySelector('.booking-card'); if (el) { el.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href = '/#packages'; }">
+                        Lihat Paket &amp; Armada
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('active'));
+};
+
+window.closeWebViewWelcomeModal = () => {
+    const overlay = document.getElementById('ios-webview-welcome');
+    if (!overlay) return;
+    overlay.classList.remove('active');
+    setTimeout(() => overlay.remove(), 260);
 };
 
 window.openIosMoreSheet = () => {
