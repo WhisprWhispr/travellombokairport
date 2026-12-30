@@ -4071,6 +4071,22 @@ window.generateEtiketPDF = (data) => {
         pagebreak: { mode: 'avoid-all' }
     };
 
+    if (window.AppFileDownloader && typeof window.AppFileDownloader.postMessage === 'function') {
+        html2pdf().set(opt).from(page).outputPdf('datauristring').then((dataUri) => {
+            document.body.removeChild(wrapper);
+            const base64 = (dataUri || '').split(',')[1] || '';
+            window.AppFileDownloader.postMessage(JSON.stringify({
+                filename: opt.filename,
+                base64,
+                mimeType: 'application/pdf'
+            }));
+        }).catch(err => {
+            document.body.removeChild(wrapper);
+            console.error('PDF generation error:', err);
+        });
+        return;
+    }
+
     html2pdf().set(opt).from(page).save().then(() => {
         document.body.removeChild(wrapper);
     }).catch(err => {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -110,6 +111,10 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..enableZoom(false)
+      ..addJavaScriptChannel(
+        'AppFileDownloader',
+        onMessageReceived: _handleFileDownloadMessage,
+      )
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (url) async {
@@ -153,6 +158,52 @@ class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
 
     _requestLocationPermission();
     _checkConnectionAndLoad();
+  }
+
+  Future<void> _handleFileDownloadMessage(JavaScriptMessage message) async {
+    try {
+      final data = jsonDecode(message.message) as Map<String, dynamic>;
+      final filename = (data['filename'] as String?) ?? 'e-Tiket.pdf';
+      final base64Str = (data['base64'] as String?) ?? '';
+      if (base64Str.isEmpty) return;
+
+      final saved = await _permissionChannel.invokeMapMethod<String, dynamic>(
+        'savePdfFile',
+        {
+          'filename': filename,
+          'base64': base64Str,
+        },
+      );
+
+      if (!mounted) return;
+      final savedName = (saved?['filename'] as String?) ?? filename;
+      final savedUri = saved?['uri'] as String?;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF0B5D4B),
+          duration: const Duration(seconds: 6),
+          content: Text('E-Tiket disimpan ke Download: $savedName'),
+          action: savedUri != null
+              ? SnackBarAction(
+                  label: 'Buka PDF',
+                  textColor: const Color(0xFFF3D19C),
+                  onPressed: () {
+                    _permissionChannel.invokeMethod('openContentUri', {'uri': savedUri});
+                  },
+                )
+              : null,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: Text('Gagal menyimpan PDF: $e'),
+        ),
+      );
+    }
   }
 
   Future<bool> _requestLocationPermission() async {
