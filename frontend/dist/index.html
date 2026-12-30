@@ -49,6 +49,49 @@
     }
   </script>
 
+  <script>
+    // INSTANT WEBVIEW SPLASH SCREEN (Muncul penuh seketika sebelum web terlihat)
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('app') === '0' || params.get('webview') === '0') {
+          sessionStorage.removeItem('tla_webview_app');
+          return;
+        }
+        var isExplicit = params.get('app') === '1' || params.get('webview') === '1';
+        if (isExplicit) sessionStorage.setItem('tla_webview_app', '1');
+        var isStored = sessionStorage.getItem('tla_webview_app') === '1';
+        var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        var hasBridge = Boolean(window.ReactNativeWebView || window.flutter_inappwebview || window.Android || (window.webkit && window.webkit.messageHandlers));
+        var ua = navigator.userAgent || '';
+        var isWebViewUA = /; wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua) && /Chrome\//i.test(ua)) || /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua) || /(WebView|FBAN|FBAV|Instagram|Line\/|MicroMessenger)/i.test(ua);
+
+        if (isExplicit || isStored || isStandalone || hasBridge || isWebViewUA) {
+          document.documentElement.classList.add('is-webview-app');
+          if (isExplicit || !sessionStorage.getItem('tl_webview_welcome_shown')) {
+            sessionStorage.setItem('tl_webview_welcome_shown', '1');
+            document.documentElement.classList.add('is-webview-splash-active');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style id="ios-webview-splash-critical-css">
+    #ios-webview-welcome { display: none; }
+    html.is-webview-splash-active #ios-webview-welcome {
+      display: flex !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2147483647 !important;
+      background: linear-gradient(160deg, #094A3B 0%, #0B5D4B 45%, #0F3D5E 100%) !important;
+      color: #FAF8F4 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 28px 24px 32px !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+  </style>
+
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   
@@ -166,12 +209,59 @@
     ]
   }
   </script>
-  <script type="module" crossorigin src="/assets/main-DLPWEmFc.js"></script>
+  <script type="module" crossorigin src="/assets/main-DwsX0DtW.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="/assets/pwa-so6uG9fO.js">
   <link rel="stylesheet" crossorigin href="/assets/style-C9cW9ZIL.css">
 </head>
 <body>
+  <!-- Full-Screen Native WebView Welcome Splash Screen -->
+  <div id="ios-webview-welcome" class="ios-splash-screen active" aria-hidden="true">
+    <div class="ios-splash-inner">
+      <div class="ios-splash-brand">
+        <div class="ios-splash-logo-wrap">
+          <img src="/logo.png" alt="Travel Lombok Airport">
+        </div>
+        <div class="ios-splash-eyebrow" id="ios-splash-eyebrow">Selamat Datang</div>
+        <h1 class="ios-splash-title">Travel Lombok Airport</h1>
+        <p class="ios-splash-subtitle">
+          Transportasi Bandara BIL, Rental Armada &amp; Paket Wisata Privat Lombok
+        </p>
+      </div>
+      <div class="ios-splash-highlights">
+        <span><i class="fa-solid fa-plane-arrival"></i> 24 Jam BIL</span>
+        <span><i class="fa-solid fa-shield-halved"></i> Driver Berlisensi</span>
+        <span><i class="fa-solid fa-tag"></i> Harga Transparan</span>
+      </div>
+      <div class="ios-splash-footer">
+        <div class="ios-splash-progress">
+          <div class="ios-splash-progress-bar"></div>
+        </div>
+        <p class="ios-splash-status">Menyiapkan aplikasi...</p>
+        <button type="button" class="ios-splash-skip" onclick="window.closeWebViewSplash ? window.closeWebViewSplash() : (document.documentElement.classList.remove('is-webview-splash-active'), document.getElementById('ios-webview-welcome')?.remove())">
+          Masuk Sekarang <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      if (!document.documentElement.classList.contains('is-webview-splash-active')) return;
+      var h = new Date().getHours();
+      var g = (h >= 4 && h < 11) ? 'Selamat Pagi' : (h >= 11 && h < 15) ? 'Selamat Siang' : (h >= 15 && h < 18) ? 'Selamat Sore' : 'Selamat Malam';
+      var el = document.getElementById('ios-splash-eyebrow');
+      if (el) el.textContent = g + ' • Selamat Datang';
+      window._webviewSplashTimer = setTimeout(function () {
+        if (typeof window.closeWebViewSplash === 'function') {
+          window.closeWebViewSplash();
+        } else {
+          var s = document.getElementById('ios-webview-welcome');
+          if (s) { s.classList.add('closing'); setTimeout(function () { document.documentElement.classList.remove('is-webview-splash-active'); s.remove(); }, 350); }
+        }
+      }, 2400);
+    })();
+  </script>
+
   <!-- Tsunami / Disaster Alert Banner (Running Text / Marquee) -->
   <style>
     @keyframes alertRunningText {

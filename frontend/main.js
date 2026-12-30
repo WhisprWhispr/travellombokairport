@@ -10336,12 +10336,20 @@ window.initWebViewIosShell = () => {
 };
 
 window.showWebViewSplash = () => {
+    const existing = document.getElementById('ios-webview-welcome');
+    if (existing) {
+        // Jika sudah dirender instan dari index.html dan belum ada timer, pastikan tetap auto-close
+        if (document.documentElement.classList.contains('is-webview-splash-active') && !window._webviewSplashTimer) {
+            window._webviewSplashTimer = setTimeout(() => window.closeWebViewSplash(), 2400);
+        }
+        return;
+    }
+
     const params = new URLSearchParams(window.location.search);
     const isExplicitPreview = params.get('app') === '1' || params.get('webview') === '1';
     if (!isExplicitPreview && sessionStorage.getItem('tl_webview_welcome_shown')) return;
     sessionStorage.setItem('tl_webview_welcome_shown', '1');
-
-    if (document.getElementById('ios-webview-welcome')) return;
+    document.documentElement.classList.add('is-webview-splash-active');
 
     const hour = new Date().getHours();
     let greetingTime = 'Selamat Datang';
@@ -10360,7 +10368,7 @@ window.showWebViewSplash = () => {
                 <div class="ios-splash-logo-wrap">
                     <img src="/logo.png" alt="Travel Lombok Airport">
                 </div>
-                <div class="ios-splash-eyebrow">${greetingTime}</div>
+                <div class="ios-splash-eyebrow">${greetingTime} • Selamat Datang</div>
                 <h1 class="ios-splash-title">Travel Lombok Airport</h1>
                 <p class="ios-splash-subtitle">
                     Transportasi Bandara BIL, Rental Armada &amp; Paket Wisata Privat Lombok
@@ -10399,10 +10407,16 @@ window.closeWebViewSplash = () => {
         window._webviewSplashTimer = null;
     }
     const splash = document.getElementById('ios-webview-welcome');
-    if (!splash) return;
+    if (!splash) {
+        document.documentElement.classList.remove('is-webview-splash-active');
+        return;
+    }
     splash.classList.remove('active');
     splash.classList.add('closing');
-    setTimeout(() => splash.remove(), 350);
+    setTimeout(() => {
+        document.documentElement.classList.remove('is-webview-splash-active');
+        splash.remove();
+    }, 350);
 };
 
 window.openIosMoreSheet = () => {
