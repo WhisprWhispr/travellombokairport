@@ -23,18 +23,39 @@ const verifyToken = async (c, next) => {
     }
 };
 
-// GET all items (public)
+// GET all items (public, with 60s Cloudflare Edge Cache to protect Firestore quota)
 apiRoutes.get('/items', async (c) => {
     try {
-        const db = getDb(c);
         const category = c.req.query('category');
-        let query = db.collection('items').orderBy('createdAt', 'desc');
-        
-        if (category) {
-            query = db.collection('items').where('category', '==', category);
+        const cacheUrl = new URL('/api/items' + (category ? `?category=${encodeURIComponent(category)}` : ''), c.req.url);
+        const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+        const cache = typeof caches !== 'undefined' ? caches.default : null;
+
+        if (cache) {
+            const cachedRes = await cache.match(cacheKey);
+            if (cachedRes) {
+                return cachedRes;
+            }
         }
-        
-        const snapshot = await query.get();
+
+        const db = getDb(c);
+        let snapshot;
+        try {
+            let query = db.collection('items').orderBy('createdAt', 'desc');
+            if (category) {
+                query = db.collection('items').where('category', '==', category);
+            }
+            snapshot = await query.get();
+            if (snapshot.empty && !category) {
+                snapshot = await db.collection('items').get();
+            }
+        } catch (queryErr) {
+            console.warn('Ordered items query failed, falling back to unordered:', queryErr);
+            snapshot = category
+                ? await db.collection('items').where('category', '==', category).get()
+                : await db.collection('items').get();
+        }
+
         let items = [];
         snapshot.forEach(doc => {
             items.push({ id: doc.id, ...doc.data() });
@@ -47,11 +68,25 @@ apiRoutes.get('/items', async (c) => {
             if (priceA !== priceB) {
                 return priceA - priceB;
             }
-            // Same price: sort by newest
-            return new Date(b.createdAt) - new Date(a.createdAt);
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
         });
-        
-        return c.json(items);
+
+        const response = new Response(JSON.stringify(items), {
+            status: 200,
+            headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'public, max-age=15, s-maxage=60'
+            }
+        });
+
+        if (cache && items.length > 0) {
+            const cachePutPromise = cache.put(cacheKey, response.clone());
+            if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
+                c.executionCtx.waitUntil(cachePutPromise);
+            }
+        }
+
+        return response;
     } catch (error) {
         return c.json({ error: error.message }, 500);
     }

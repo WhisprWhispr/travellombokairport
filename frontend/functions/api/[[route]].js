@@ -43,7 +43,7 @@ app.use('*', async (c, next) => {
         path.startsWith('/api/ai')
     );
     const bucketKey = `${ip}:${isStrictEndpoint ? 'strict' : 'general'}`;
-    const maxReq = isStrictEndpoint ? 25 : 120;
+    const maxReq = isStrictEndpoint ? 25 : (method === 'GET' ? 600 : 120);
 
     let entry = ipRateBuckets.get(bucketKey);
     if (!entry || now > entry.resetAt) {
