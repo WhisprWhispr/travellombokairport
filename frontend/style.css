@@ -2518,41 +2518,81 @@ ul {
     display: block; 
     height: auto; 
     overflow: visible; 
+    max-width: 100vw;
+    overflow-x: hidden;
   }
   .admin-sidebar {
     position: fixed;
     top: 0;
     left: -300px;
-    width: 260px;
+    width: 264px;
     height: 100vh;
     z-index: 9999;
     transition: left 0.3s ease;
-    border-right: none;
+    border-right: 1px solid rgba(184, 115, 51, 0.3);
     overflow-y: auto;
-    box-shadow: 4px 0 20px rgba(0,0,0,0.25);
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    box-shadow: 4px 0 24px rgba(11, 21, 25, 0.35);
+    background: #102126;
   }
   .admin-sidebar.active {
     left: 0;
   }
-  .admin-main { padding: 10px; width: 100%; }
+  .admin-main {
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
   .admin-header {
     flex-direction: column;
-    gap: 15px;
-    padding: 15px;
-    text-align: center;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+    text-align: left;
     position: relative;
+    margin-bottom: 14px;
   }
   .admin-header h1 {
-    font-size: 1.5rem;
-    margin-top: 10px;
+    font-size: 1.3rem;
+    margin: 0;
   }
-  .admin-header div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+  .admin-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .admin-header-actions .btn {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    justify-content: center;
+  }
+  .admin-content {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .admin-refresh-panel {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+  .swal2-popup.admin-guide-swal {
+    width: calc(100vw - 24px) !important;
+    padding: 16px 14px !important;
+    border-radius: 14px !important;
+  }
+  .swal2-popup.admin-guide-swal .swal2-html-container {
+    margin: 10px 0 0 !important;
+    padding: 0 !important;
+  }
   
   /* Revert sidebar grid back to list for off-canvas */
   .sidebar-menu { display: block; }
-  .sidebar-menu li { margin-bottom: 10px; }
-  .sidebar-menu a { padding: 12px 15px; justify-content: flex-start; text-align: left; font-size: 1rem; flex-direction: row; gap: 10px; }
+  .sidebar-menu li { margin-bottom: 6px; }
+  .sidebar-menu a { padding: 11px 14px; justify-content: flex-start; text-align: left; font-size: 0.92rem; flex-direction: row; gap: 10px; }
   
   /* Responsive Tables */
   .table-responsive, .table-container {
@@ -2561,7 +2601,7 @@ ul {
     -webkit-overflow-scrolling: touch;
   }
   .admin-table, .data-table {
-    min-width: 700px; /* Forces scrollbar on small screens instead of squishing */
+    min-width: 700px;
   }
   
   .mobile-admin-toggle { display: block !important; }

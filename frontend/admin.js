@@ -1855,25 +1855,27 @@ const fetchAdminStats = async () => {
 
 window.showAdminTutorial = () => {
     Swal.fire({
-        title: '<span style="font-family: \'Playfair Display\', Georgia, serif; color: #131D24; font-size: 1.55rem;">Panduan Operasional Panel Admin</span>',
+        customClass: { popup: 'admin-guide-swal' },
+        title: '<div style="text-align:left;"><div style="font-size:0.7rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#B87333; margin-bottom:4px;">PANDUAN PANEL ADMIN</div><div style="font-family:\'Playfair Display\',Georgia,serif; color:#131D24; font-size:1.45rem; font-weight:700; line-height:1.2;">Panduan Operasional Workspace</div></div>',
         html: `
             <style>
                 .tutorial-grid {
                     display: grid;
                     grid-template-columns: 1fr;
-                    gap: 12px;
-                    max-height: 62vh;
+                    gap: 10px;
+                    max-height: 58vh;
                     overflow-y: auto;
-                    padding-right: 8px;
+                    padding-right: 4px;
                 }
                 @media (min-width: 640px) {
                     .tutorial-grid {
                         grid-template-columns: 1fr 1fr;
+                        gap: 12px;
                     }
                 }
                 .tutorial-card {
-                    padding: 15px 16px;
-                    border-radius: 12px;
+                    padding: 14px 15px;
+                    border-radius: 10px;
                     background: #FDFBF7;
                     border: 1px solid #E6E0D4;
                     border-left: 3px solid #0B5D4B;
@@ -1886,72 +1888,67 @@ window.showAdminTutorial = () => {
                 }
                 .tutorial-card h4 {
                     margin: 0 0 6px 0;
-                    font-size: 0.95rem;
+                    font-size: 0.92rem;
                     font-weight: 700;
                     color: #131D24;
                     display: flex;
                     align-items: center;
                     gap: 8px;
                 }
-                .tutorial-card h4 i {
-                    color: #0B5D4B;
-                }
-                .tutorial-card.gold-accent h4 i {
-                    color: #B87333;
-                }
+                .tutorial-card h4 i { color: #0B5D4B; flex-shrink: 0; }
+                .tutorial-card.gold-accent h4 i { color: #B87333; }
                 .tutorial-card p {
                     margin: 0;
-                    font-size: 0.83rem;
+                    font-size: 0.82rem;
                     line-height: 1.55;
-                    flex-grow: 1;
                     color: #52606D;
                 }
-                .tutorial-grid::-webkit-scrollbar { width: 6px; }
+                .tutorial-grid::-webkit-scrollbar { width: 5px; }
                 .tutorial-grid::-webkit-scrollbar-track { background: #F7F4EE; border-radius: 4px; }
                 .tutorial-grid::-webkit-scrollbar-thumb { background: #D2C9B8; border-radius: 4px; }
             </style>
-            <div style="text-align: left; font-size: 0.9rem; color: #52606D;">
-                <p style="margin-bottom: 18px; text-align: center;">Ringkasan fungsi utama di Panel Admin <strong>Travel Lombok Airport</strong> (termasuk fitur tema, kalender armada, dan automasi terbaru):</p>
+            <div style="text-align: left; font-size: 0.86rem; color: #52606D;">
+                <p style="margin: 0 0 14px; line-height: 1.5;">Ringkasan fungsi setiap menu di Panel Admin <strong>Travel Lombok Airport</strong>:</p>
                 
                 <div class="tutorial-grid">
                     <div class="tutorial-card">
-                        <h4><i class="fa-solid fa-list"></i> 1. Manage Items &amp; Kalender Armada</h4>
-                        <p>Kelola daftar mobil, motor, paket tour, antar-jemput, dan drone. Mobil &amp; motor otomatis terhubung ke <strong>Kalender Ketersediaan Real-Time</strong> di web utama untuk mencegah bentrok jadwal.</p>
+                        <h4><i class="fa-solid fa-list"></i> 1. Manage Items &amp; Kalender</h4>
+                        <p>Kelola mobil, motor, paket tour, antar-jemput, dan drone. Mobil &amp; motor otomatis terhubung ke <strong>Kalender Ketersediaan Real-Time</strong> anti double-booking.</p>
                     </div>
 
                     <div class="tutorial-card gold-accent">
-                        <h4><i class="fa-solid fa-shopping-cart"></i> 2. Pesanan Web &amp; Booking Web</h4>
-                        <p>Pantau order QRIS/VA/Transfer dan permintaan sewa/antar-jemput. Dari tab <strong>Booking Web</strong>, tugaskan supir agar order tampil di Portal Supir.</p>
+                        <h4><i class="fa-solid fa-shopping-cart"></i> 2. Pesanan &amp; Booking Web</h4>
+                        <p>Pantau order QRIS/VA/Transfer dan booking rental/airport. Di tab <strong>Booking Web</strong>, tugaskan supir agar order muncul di Portal Supir.</p>
                     </div>
 
                     <div class="tutorial-card">
-                        <h4><i class="fa-solid fa-calendar-alt"></i> 3. Jadwal Manual &amp; Manajemen Supir</h4>
-                        <p>Catat booking offline dari WhatsApp di <strong>Jadwal Manual</strong> agar kalender ketersediaan ikut terkunci, dan daftarkan HP + PIN 6 digit supir di <strong>Manajemen Supir</strong>.</p>
+                        <h4><i class="fa-solid fa-calendar-alt"></i> 3. Jadwal Manual &amp; Supir</h4>
+                        <p>Input order WhatsApp/offline di <strong>Jadwal Manual</strong> agar tanggal kalender ikut terkunci, dan kelola PIN 6 digit supir di <strong>Manajemen Supir</strong>.</p>
                     </div>
 
                     <div class="tutorial-card gold-accent">
                         <h4><i class="fa-solid fa-tags"></i> 4. Galeri, Blog &amp; Promo</h4>
-                        <p>Unggah foto dokumentasi ke Galeri, tulis artikel wisata SEO di Blog, dan kelola kode voucher diskon serta kuota pemakaian di <strong>Kelola Promo</strong>.</p>
+                        <p>Unggah foto galeri wisata, tulis artikel blog SEO, serta atur kode promo diskon dan kuota pemakaiannya.</p>
                     </div>
 
                     <div class="tutorial-card">
-                        <h4><i class="fa-solid fa-star"></i> 5. Ulasan Web, Item &amp; Keuangan</h4>
-                        <p>Moderasi ulasan pengunjung dan rating per item, pantau saldo pendapatan di <strong>Penarikan Dana</strong>, serta cek grafik pengunjung di Statistik.</p>
+                        <h4><i class="fa-solid fa-star"></i> 5. Ulasan &amp; Penarikan Dana</h4>
+                        <p>Moderasi ulasan web &amp; rating item, cek saldo pendapatan di <strong>Penarikan Dana</strong>, dan pantau grafik statistik pengunjung.</p>
                     </div>
 
                     <div class="tutorial-card gold-accent">
                         <h4><i class="fa-solid fa-brain"></i> 6. AIRA AI &amp; Automasi Cron</h4>
-                        <p>Latih chatbot AIRA lewat <strong>Knowledge Base</strong>, cek riwayat chat/laporan AI, dan pantau jadwal <strong>Automasi &amp; Cron</strong> (pengingat H-1 &amp; email ulasan H+1).</p>
+                        <p>Latih AIRA via <strong>Knowledge Base</strong>, cek laporan AI, dan pantau jadwal <strong>Automasi &amp; Cron</strong> (pengingat H-1 &amp; email ulasan H+1).</p>
                     </div>
 
                     <div class="tutorial-card">
-                        <h4><i class="fa-solid fa-palette"></i> 7. Pengaturan Global: Tema &amp; Ucapan</h4>
-                        <p>Atur Maintenance Mode, High Season, <strong>Popup Ucapan Hari Raya</strong>, serta <strong>Mode Tema Website Otomatis</strong> (preset hari raya atau upload gambar agar AI langsung mengubah palet warna web).</p>
+                        <h4><i class="fa-solid fa-palette"></i> 7. Pengaturan Tema &amp; Ucapan</h4>
+                        <p>Aktifkan Maintenance, High Season, <strong>Popup Ucapan Hari Raya</strong>, serta <strong>Mode Tema Website Otomatis</strong> (preset atau upload gambar agar AI baca palet warnanya).</p>
                     </div>
 
                     <div class="tutorial-card gold-accent">
-                        <h4><i class="fa-solid fa-arrows-rotate"></i> 8. Auto-Refresh &amp; Keamanan</h4>
-                        <p>Gunakan panel <strong>Refresh Otomatis</strong> (1 detik / 2 menit / Manual) di bar atas untuk memantau pesanan masuk secara langsung tanpa berkedip, serta pantau <strong>Log Aktivitas Login</strong>.</p>
+                        <h4><i class="fa-solid fa-arrows-rotate"></i> 8. Auto-Refresh &amp; Log Keamanan</h4>
+                        <p>Gunakan panel <strong>Refresh Otomatis</strong> (1 detik / 2 menit / Manual) di bar atas untuk update real-time tanpa berkedip, dan pantau <strong>Log Aktivitas Login</strong>.</p>
                     </div>
                 </div>
             </div>
@@ -1959,7 +1956,7 @@ window.showAdminTutorial = () => {
         width: 820,
         confirmButtonText: 'Saya Mengerti',
         confirmButtonColor: '#0B5D4B',
-        padding: '1.8em',
+        padding: '1.5em',
         background: '#FFFFFF',
         backdrop: 'rgba(16, 33, 38, 0.78)'
     }).then(() => {
@@ -1969,53 +1966,100 @@ window.showAdminTutorial = () => {
 
 window.showManageItemTutorial = () => {
     Swal.fire({
-        title: '<strong style="color: #1e293b; font-size: 1.5rem;">Panduan Kelola & Tambah Item</strong>',
+        customClass: { popup: 'admin-guide-swal' },
+        title: '<div style="text-align:left;"><div style="font-size:0.7rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#B87333; margin-bottom:4px;">PANDUAN MANAGE ITEMS</div><div style="font-family:\'Playfair Display\',Georgia,serif; color:#131D24; font-size:1.45rem; font-weight:700; line-height:1.2;">Cara Kelola Armada, Tour &amp; Harga</div></div>',
         html: `
-            <div style="text-align: left; font-size: 0.9rem; color: #475569; max-height: 65vh; overflow-y: auto; padding-right: 10px;">
-                <p>Bagian ini sangat penting karena data yang Anda masukkan di sini akan <strong>langsung tampil di website utama</strong> yang dilihat oleh pelanggan.</p>
-                
-                <h4 style="color: #2563eb; margin-top: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-wand-magic-sparkles"></i> A. AI Auto-Fill (Otomatis Isi)</h4>
-                <p>Ini adalah asisten pintar untuk mempercepat kerja Anda. Jika Anda memiliki foto brosur (contoh: brosur Paket Tour Lombok), Anda bisa mengunggahnya di sini. Klik tombol <strong>Scan dengan AI</strong>, maka AI akan secara otomatis membaca teks di gambar brosur tersebut dan mengisikan Judul, Harga, Deskripsi, dan Fitur secara otomatis untuk Anda. Sangat menghemat waktu!</p>
+            <style>
+                .item-guide-list {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 10px;
+                    max-height: 58vh;
+                    overflow-y: auto;
+                    padding-right: 4px;
+                    text-align: left;
+                }
+                @media (min-width: 640px) {
+                    .item-guide-list {
+                        grid-template-columns: 1fr 1fr;
+                        gap: 12px;
+                    }
+                }
+                .item-guide-card {
+                    padding: 14px 15px;
+                    border-radius: 10px;
+                    background: #FDFBF7;
+                    border: 1px solid #E6E0D4;
+                    border-left: 3px solid #0B5D4B;
+                }
+                .item-guide-card.gold { border-left-color: #B87333; }
+                .item-guide-card h4 {
+                    margin: 0 0 6px;
+                    font-size: 0.9rem;
+                    font-weight: 700;
+                    color: #131D24;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+                .item-guide-card h4 i { color: #0B5D4B; flex-shrink: 0; }
+                .item-guide-card.gold h4 i { color: #B87333; }
+                .item-guide-card p, .item-guide-card ul {
+                    margin: 0;
+                    font-size: 0.81rem;
+                    line-height: 1.55;
+                    color: #52606D;
+                }
+                .item-guide-card ul { padding-left: 16px; margin-top: 4px; }
+                .item-guide-list::-webkit-scrollbar { width: 5px; }
+                .item-guide-list::-webkit-scrollbar-track { background: #F7F4EE; border-radius: 4px; }
+                .item-guide-list::-webkit-scrollbar-thumb { background: #D2C9B8; border-radius: 4px; }
+            </style>
+            <div style="text-align: left; font-size: 0.86rem; color: #52606D;">
+                <p style="margin: 0 0 14px; line-height: 1.5;">Setiap item yang disimpan di <strong>Manage Items</strong> langsung tampil di website utama dan terhubung ke form checkout.</p>
+                <div class="item-guide-list">
+                    <div class="item-guide-card">
+                        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> A. AI Auto-Fill Brosur</h4>
+                        <p>Unggah foto brosur/daftar harga lalu tekan <strong>Scan dengan AI</strong>. AI otomatis membaca gambar dan mengisi judul, harga, kategori, fasilitas, hingga matriks rute bandara.</p>
+                    </div>
 
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-layer-group"></i> B. Kategori (Category) & Folder</h4>
-                <p>Pilih kategori yang tepat agar item muncul di bagian yang benar pada website:</p>
-                <ul style="margin-top: 5px; padding-left: 20px;">
-                    <li><strong>cars:</strong> Akan tampil di bagian "Sewa Mobil".</li>
-                    <li><strong>motorcycles:</strong> Akan tampil di bagian "Sewa Motor".</li>
-                    <li><strong>packages:</strong> Akan tampil di bagian "Paket Tour Populer".</li>
-                    <li><strong>transfer:</strong> Akan tampil sebagai opsi untuk Jasa Antar Jemput Bandara.</li>
-                    <li><strong>drone:</strong> Akan tampil di halaman layanan Dokumentasi Drone.</li>
-                </ul>
-                <p style="margin-top: 10px;"><strong>Fungsi "Jadikan sebagai Kategori/Paket Utama (Folder)":</strong><br>
-                Centang ini HANYA JIKA Anda ingin membuat "Bungkus" atau "Induk" paket. Contoh: Anda mencentang ini lalu membuat judul "Paket Tour Gili". Saat pelanggan mengklik Paket Tour Gili, akan terbuka halaman baru yang berisi rincian (misal: Paket Tour Gili A, Paket Tour Gili B). Untuk membuat rinciannya, buat item baru dan pilih "Paket Tour Gili" di dropdown <em>"Masukkan ke dalam Paket Utama"</em>.</p>
+                    <div class="item-guide-card gold">
+                        <h4><i class="fa-solid fa-layer-group"></i> B. Kategori &amp; Paket Utama</h4>
+                        <ul>
+                            <li><strong>car / motorcycle:</strong> Tampil di Sewa Mobil/Motor + aktifkan <strong>Kalender Ketersediaan</strong>.</li>
+                            <li><strong>package / transfer / drone:</strong> Tampil di Paket Tour, Antar Jemput, atau Drone.</li>
+                            <li>Centang <strong>Paket Utama (Folder)</strong> hanya jika ingin membuat folder induk berisi sub-paket.</li>
+                        </ul>
+                    </div>
 
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-heading"></i> C. Judul (Title)</h4>
-                <p>Ketikkan nama mobil, motor, atau nama paket tour secara jelas. Contoh: <em>Toyota Avanza Baru</em> atau <em>Paket Gili Trawangan 3D2N</em>. Untuk kategori tour, akan ada pilihan cepat otomatis seperti "Paket A", "Paket B" untuk mempercepat penulisan.</p>
+                    <div class="item-guide-card">
+                        <h4><i class="fa-solid fa-car-side"></i> C. Tarif Mobil (Lepas Kunci vs Supir)</h4>
+                        <p>Untuk kategori mobil tersedia 2 kolom tarif: <strong>Lepas Kunci (24 Jam)</strong> dan <strong>Include Driver (12 Jam + BBM)</strong>. Isi <strong>0</strong> jika salah satu opsi tidak tersedia (misalnya Hiace hanya Include Driver).</p>
+                    </div>
 
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-tag"></i> D. Harga (Price) & Durasi</h4>
-                <p>Ketikkan angka harga <strong>tanpa titik/koma/Rp</strong>. Contoh: Jika harganya Rp 300.000, cukup ketikkan <strong>300000</strong>. Kolom di sebelahnya adalah untuk durasi (misal: <em>12 Jam</em>, <em>Per Hari</em>, <em>3 Hari 2 Malam</em>).</p>
+                    <div class="item-guide-card gold">
+                        <h4><i class="fa-solid fa-route"></i> D. Matriks Harga Airport Transfer</h4>
+                        <p>Khusus layanan <strong>Antar Jemput Bandara</strong>, gunakan tabel matriks untuk mengisi tarif per area tujuan (Kuta, Senggigi, Mataram, Bangsal) dan jenis kendaraan.</p>
+                    </div>
 
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-list-check"></i> E. Fitur / Detail Tambahan</h4>
-                <p>Ini adalah poin-poin fasilitas atau spesifikasi. (Misal: <em>5 Kursi, AC Dingin, Termasuk Supir</em>).<br>
-                <strong>Cara Penulisan:</strong> Wajib pisahkan setiap poin dengan tanda koma. <br>
-                <em>Contoh:</em> <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #ef4444;">Termasuk Supir, BBM, Mineral Water</code></p>
+                    <div class="item-guide-card">
+                        <h4><i class="fa-solid fa-list-check"></i> E. Include, Exclude, Itinerary &amp; Syarat</h4>
+                        <p>Tulis setiap poin fasilitas, jadwal per hari (<code>DAY 1: ...</code>), dan syarat ketentuan dalam <strong>baris terpisah (Enter)</strong> agar tampil rapi di halaman detail.</p>
+                    </div>
 
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-image"></i> F. Link Gambar (Image URL)</h4>
-                <p>Ini adalah alamat foto/gambar yang akan ditampilkan sebagai *thumbnail* utama.</p>
-                <ul style="margin-top: 5px; padding-left: 20px;">
-                    <li><strong>Cara Terbaik:</strong> Anda bisa menggunakan menu <strong>Kelola Galeri</strong> (di menu samping) untuk meng-upload foto dari perangkat Anda. Setelah terupload, klik "Copy URL", lalu Paste/Tempel di kolom Image URL ini.</li>
-                    <li>Atau Anda bisa men-copy link gambar (Copy Image Address) dari Google atau website lain.</li>
-                </ul>
-
-                <h4 style="color: #2563eb; margin-top: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px;"><i class="fa-solid fa-pen-to-square"></i> G. Edit & Hapus</h4>
-                <p>Setelah item ditambahkan, Anda bisa melihatnya di daftar. Anda bisa menekan tombol warna <span style="color: #f59e0b; font-weight: bold;">Kuning (Edit)</span> pada tabel untuk mengubah harga atau foto, atau tombol <span style="color: #ef4444; font-weight: bold;">Merah (Hapus)</span> jika armada/paket tersebut sudah tidak tersedia lagi.</p>
+                    <div class="item-guide-card gold">
+                        <h4><i class="fa-solid fa-image"></i> F. Foto Produk &amp; Kalender Jadwal</h4>
+                        <p>Upload foto langsung atau tempel URL gambar dari <strong>Kelola Galeri</strong>. Untuk mobil &amp; motor, tanggal yang sudah di-booking otomatis ditandai <strong>Penuh</strong> di kalender web utama.</p>
+                    </div>
+                </div>
             </div>
         `,
-        width: 700,
-        icon: 'info',
-        confirmButtonText: '<i class="fa-solid fa-check"></i> Siap, Paham!',
-        confirmButtonColor: '#2563eb',
-        padding: '2em'
+        width: 820,
+        confirmButtonText: 'Siap, Paham',
+        confirmButtonColor: '#0B5D4B',
+        padding: '1.5em',
+        background: '#FFFFFF',
+        backdrop: 'rgba(16, 33, 38, 0.78)'
     });
 };
 

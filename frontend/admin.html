@@ -101,11 +101,11 @@
       <!-- Main Content -->
       <main class="admin-main">
         <header class="admin-header">
-          <div style="display: flex; align-items: center; width: 100%; position: relative; justify-content: center;">
-            <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.add('active')" style="display: none; position: absolute; left: 0; background: none; border: none; font-size: 1.5rem; color: #131D24; cursor: pointer;"><i class="fa-solid fa-bars"></i></button>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.add('active')" style="display: none; background: #F7F4EE; border: 1px solid #E6E0D4; border-radius: 8px; padding: 6px 10px; font-size: 1.25rem; color: #131D24; cursor: pointer;"><i class="fa-solid fa-bars"></i></button>
             <h1 style="margin: 0;">Dashboard</h1>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="admin-header-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-outline" style="border-color: #0B5D4B; color: #0B5D4B;" onclick="showAdminTutorial()"><i class="fa-solid fa-circle-question"></i> Panduan</button>
             <button id="guide-item-btn" class="btn btn-outline" style="border-color: #B87333; color: #B87333; display:none;" onclick="showManageItemTutorial()"><i class="fa-solid fa-info-circle"></i> Panduan Item</button>
             <button id="add-item-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add New Item</button>
