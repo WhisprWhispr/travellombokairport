@@ -1547,7 +1547,10 @@
     AOS.init({
       once: true,
       offset: 100,
-      duration: 800
+      duration: 800,
+      disable: function () {
+        return document.documentElement.classList.contains('is-webview-app');
+      }
     });
   </script>
   <script type="module" src="./main.js?v=10"></script>

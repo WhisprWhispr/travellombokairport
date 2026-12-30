@@ -5918,8 +5918,25 @@ html.is-webview-app {
   overflow-x: clip !important;
   overflow-y: visible !important;
   height: auto !important;
+  scroll-behavior: auto !important;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
+}
+
+body.is-webview-app * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.is-webview-app .section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 600px;
+}
+
+body.is-webview-app [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 
 html.is-webview-app,
@@ -6080,10 +6097,10 @@ body.is-webview-app #ai-chat-widget {
   z-index: 9990;
   height: calc(54px + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) 14px 0;
-  background: rgba(253, 251, 247, 0.98);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: #FDFBF7;
   border-bottom: 1px solid #E6E0D4;
+  transform: translateZ(0);
+  will-change: transform;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6203,10 +6220,10 @@ body.is-webview-app #ai-chat-widget {
   z-index: 9995;
   height: calc(64px + env(safe-area-inset-bottom, 0px));
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-  background: rgba(253, 251, 247, 0.96);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: #FDFBF7;
   border-top: 1px solid #E6E0D4;
+  transform: translateZ(0);
+  will-change: transform;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;

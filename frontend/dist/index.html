@@ -339,10 +339,10 @@
     ]
   }
   </script>
-  <script type="module" crossorigin src="/assets/main-XS7iXvBz.js"></script>
+  <script type="module" crossorigin src="/assets/main-CkJT3TUJ.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="/assets/pwa-D4bQMgAE.js">
-  <link rel="stylesheet" crossorigin href="/assets/style-CiCSarz_.css">
+  <link rel="stylesheet" crossorigin href="/assets/style-CAJk6_W7.css">
 </head>
 <body>
   <!-- Full-Screen Native WebView Welcome Splash Screen -->
@@ -1550,7 +1550,10 @@
     AOS.init({
       once: true,
       offset: 100,
-      duration: 800
+      duration: 800,
+      disable: function () {
+        return document.documentElement.classList.contains('is-webview-app');
+      }
     });
   </script>
 
