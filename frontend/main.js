@@ -76,6 +76,42 @@ window.copyText = (text, btnElement, successHtml, defaultHtml, event) => {
     }
 };
 
+// ====== AUTO WEBVIEW / MOBILE APP DETECTION (iOS BOTTOM TAB BAR MODE) ======
+window.detectWebViewAppMode = () => {
+    const path = window.location.pathname;
+    if (path.includes('/admin') || path.includes('/driver') || path.includes('/maintenance')) return false;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('app') === '0' || params.get('webview') === '0') {
+        sessionStorage.removeItem('tla_webview_app');
+        return false;
+    }
+    if (params.get('app') === '1' || params.get('webview') === '1') {
+        sessionStorage.setItem('tla_webview_app', '1');
+        return true;
+    }
+    if (sessionStorage.getItem('tla_webview_app') === '1') return true;
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const hasBridge = Boolean(
+        window.ReactNativeWebView ||
+        window.flutter_inappwebview ||
+        window.Android ||
+        (window.webkit && window.webkit.messageHandlers)
+    );
+    const ua = navigator.userAgent || '';
+    const isAndroidWebView = /; wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua) && /Chrome\//i.test(ua));
+    const isIosWebView = /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua);
+    const isInAppTag = /(WebView|FBAN|FBAV|Instagram|Line\/|MicroMessenger)/i.test(ua);
+
+    return isStandalone || hasBridge || isAndroidWebView || isIosWebView || isInAppTag;
+};
+
+if (window.detectWebViewAppMode()) {
+    document.documentElement.classList.add('is-webview-app');
+    if (document.body) document.body.classList.add('is-webview-app');
+}
+
 // ====== MAINTENANCE MODE CHECK + EVENT MODE FETCH ======
 // Run ASAP before page renders, skip for admin/maintenance/login pages
 (async () => {
@@ -10147,9 +10183,162 @@ document.addEventListener('DOMContentLoaded', () => {
         window.fetchPublicFleetAvailability();
     }
 
+    // Inisialisasi Tampilan Native iOS App jika diakses lewat WebView / Standalone
+    if (typeof window.initWebViewIosShell === 'function') {
+        window.initWebViewIosShell();
+    }
+
     // Inisialisasi Fitur Auto-Refresh Persis Seperti Proyek bapas_medan_node
     initBapasAutoRefreshModule();
 });
+
+/* ==========================================================================
+   MODUL iOS NATIVE APP SHELL (OTOMATIS SAAT DIAKSES DI WEBVIEW / APP MODE)
+   ========================================================================== */
+window.initWebViewIosShell = () => {
+    if (!window.detectWebViewAppMode()) return;
+
+    document.documentElement.classList.add('is-webview-app');
+    document.body.classList.add('is-webview-app');
+
+    const path = window.location.pathname;
+    const isHome = path === '/' || path === '' || path.endsWith('index.html');
+
+    // 1. Inject iOS Top Bar
+    if (!document.getElementById('ios-app-topbar')) {
+        const pageTitles = {
+            '/galeri': 'Galeri Lombok',
+            '/tentang-kami': 'Tentang Kami',
+            '/kontak': 'Kontak & Bantuan',
+            '/blog': 'Blog Wisata',
+            '/article': 'Artikel Wisata',
+            '/riwayat': 'Riwayat Pesanan',
+            '/wishlist': 'Wishlist Saya',
+            '/drone': 'Dokumentasi Drone',
+            '/jadwal-sholat': 'Jadwal Sholat',
+            '/profile': 'Profil Saya',
+            '/syarat': 'Syarat & Ketentuan',
+            '/kebijakan': 'Kebijakan Privasi'
+        };
+        let activeTitle = 'Travel Lombok';
+        for (const [key, val] of Object.entries(pageTitles)) {
+            if (path.includes(key)) { activeTitle = val; break; }
+        }
+
+        const topbar = document.createElement('header');
+        topbar.id = 'ios-app-topbar';
+        topbar.className = 'ios-app-topbar';
+        topbar.innerHTML = `
+            <div class="ios-topbar-left">
+                ${!isHome ? `
+                    <button type="button" class="ios-back-btn" onclick="history.length > 1 ? history.back() : (window.location.href='/')" aria-label="Kembali">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                ` : `
+                    <img src="/logo.png" alt="Logo" class="ios-topbar-logo">
+                `}
+            </div>
+            <div class="ios-topbar-title">${activeTitle}</div>
+            <div class="ios-topbar-right">
+                <a href="https://wa.me/6289676963255" target="_blank" class="ios-topbar-action" aria-label="WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <button type="button" class="ios-topbar-action" onclick="window.openIosMoreSheet()" aria-label="Menu">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </button>
+            </div>
+        `;
+        document.body.prepend(topbar);
+    }
+
+    // 2. Inject iOS Bottom Tab Bar
+    if (!document.getElementById('ios-bottom-tabbar')) {
+        const hash = window.location.hash;
+        const activeHome = isHome && !hash.includes('packages') && !hash.includes('cars');
+        const activePkg = isHome && hash.includes('packages');
+        const activeRent = isHome && hash.includes('cars');
+        const activeRiwayat = path.includes('riwayat');
+        const activeMore = !activeHome && !activePkg && !activeRent && !activeRiwayat;
+
+        const tabbar = document.createElement('nav');
+        tabbar.id = 'ios-bottom-tabbar';
+        tabbar.className = 'ios-bottom-tabbar';
+        tabbar.setAttribute('aria-label', 'Navigasi Utama Aplikasi');
+        tabbar.innerHTML = `
+            <a href="/#home" class="ios-tab-item ${activeHome ? 'active' : ''}" data-tab="home">
+                <i class="fa-solid fa-house"></i>
+                <span>Beranda</span>
+            </a>
+            <a href="/#packages" class="ios-tab-item ${activePkg ? 'active' : ''}" data-tab="packages">
+                <i class="fa-regular fa-compass"></i>
+                <span>Paket</span>
+            </a>
+            <a href="/#cars" class="ios-tab-item ${activeRent ? 'active' : ''}" data-tab="cars">
+                <i class="fa-solid fa-car-side"></i>
+                <span>Rental</span>
+            </a>
+            <a href="/riwayat.html" class="ios-tab-item ${activeRiwayat ? 'active' : ''}" data-tab="riwayat">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Riwayat</span>
+            </a>
+            <button type="button" class="ios-tab-item ${activeMore ? 'active' : ''}" data-tab="more" onclick="window.openIosMoreSheet()">
+                <i class="fa-solid fa-grid-2 fa-bars"></i>
+                <span>Lainnya</span>
+            </button>
+        `;
+        document.body.appendChild(tabbar);
+
+        // Sync active tab when tapping hash links on homepage
+        tabbar.querySelectorAll('a.ios-tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabbar.querySelectorAll('.ios-tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    }
+
+    // 3. Inject iOS More Action Sheet
+    if (!document.getElementById('ios-more-sheet')) {
+        const sheet = document.createElement('div');
+        sheet.id = 'ios-more-sheet';
+        sheet.className = 'ios-more-sheet-overlay';
+        sheet.onclick = (e) => { if (e.target === sheet) window.closeIosMoreSheet(); };
+        sheet.innerHTML = `
+            <div class="ios-more-sheet-card">
+                <div class="ios-sheet-handle"></div>
+                <div class="ios-sheet-header">
+                    <div>
+                        <div class="ios-sheet-eyebrow">TRAVEL LOMBOK AIRPORT</div>
+                        <h3>Menu &amp; Layanan Lainnya</h3>
+                    </div>
+                    <button type="button" class="ios-sheet-close" onclick="window.closeIosMoreSheet()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="ios-sheet-grid">
+                    <a href="/galeri.html" class="ios-sheet-tile"><i class="fa-solid fa-camera"></i><span>Galeri</span></a>
+                    <a href="/tentang-kami.html" class="ios-sheet-tile"><i class="fa-solid fa-building"></i><span>Tentang Kami</span></a>
+                    <a href="/kontak.html" class="ios-sheet-tile"><i class="fa-solid fa-headset"></i><span>Kontak</span></a>
+                    <a href="/blog.html" class="ios-sheet-tile"><i class="fa-solid fa-newspaper"></i><span>Blog Wisata</span></a>
+                    <a href="/wishlist.html" class="ios-sheet-tile"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
+                    <a href="/drone.html" class="ios-sheet-tile"><i class="fa-solid fa-plane-up"></i><span>Sewa Drone</span></a>
+                    <a href="/jadwal-sholat.html" class="ios-sheet-tile"><i class="fa-solid fa-mosque"></i><span>Jadwal Sholat</span></a>
+                    <button type="button" class="ios-sheet-tile" onclick="window.closeIosMoreSheet(); document.getElementById('ai-chat-btn')?.click();"><i class="fa-solid fa-comments"></i><span>Tanya AIRA</span></button>
+                    <button type="button" class="ios-sheet-tile" onclick="window.closeIosMoreSheet(); window.bukaModalPengaturanRefresh?.();"><i class="fa-solid fa-arrows-rotate"></i><span>Refresh App</span></button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(sheet);
+    }
+};
+
+window.openIosMoreSheet = () => {
+    const sheet = document.getElementById('ios-more-sheet');
+    if (sheet) sheet.classList.add('active');
+};
+
+window.closeIosMoreSheet = () => {
+    const sheet = document.getElementById('ios-more-sheet');
+    if (sheet) sheet.classList.remove('active');
+};
 
 /* ==========================================================================
    MODUL KALENDER KETERSEDIAAN ARMADA REAL-TIME (ANTI DOUBLE-BOOKING)
