@@ -3014,6 +3014,27 @@ function extractThemePaletteFromCanvas(dataUrl) {
     });
 }
 
+// Kompres gambar ke JPEG max 800px agar cepat & ringan dikirim ke AI Vision
+function compressImageForAI(dataUrl, maxDim = 800) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+    });
+}
+
 window.analyzeThemeImage = async (input) => {
     if (!input.files || !input.files[0]) return;
     const file = input.files[0];
@@ -3032,10 +3053,11 @@ window.analyzeThemeImage = async (input) => {
 
         let palette = null;
         try {
+            const compressedDataUrl = await compressImageForAI(dataUrl, 800);
             const res = await fetch(`${API_URL}/ai/analyze-theme`, {
                 method: 'POST',
                 headers: getAuthHeaders(),
-                body: JSON.stringify({ imageBase64: dataUrl })
+                body: JSON.stringify({ imageBase64: compressedDataUrl })
             });
             const json = await res.json();
             if (res.ok && json.success && json.theme) {
@@ -3445,6 +3467,7 @@ window.saveGlobalSettings = async () => {
             if (document.getElementById('setting-theme-image-url')) {
                 document.getElementById('setting-theme-image-url').value = themeImage;
             }
+            themeImageInput.value = '';
         }
 
         Swal.update({title: 'Menyimpan pengaturan...'});
@@ -3491,7 +3514,9 @@ window.saveGlobalSettings = async () => {
                 : 'Pengaturan berhasil disimpan.';
             Swal.fire({icon: 'success', title: 'Berhasil', text: eventMsg, confirmButtonColor: '#22c55e'});
         } else {
-            Swal.fire({icon: 'error', title: 'Gagal', text: 'Gagal menyimpan pengaturan.', confirmButtonColor: '#22c55e'});
+            const errJson = await res.json().catch(() => ({}));
+            const errDetail = errJson.error || errJson.message || `HTTP ${res.status}`;
+            Swal.fire({icon: 'error', title: 'Gagal', text: `Gagal menyimpan pengaturan: ${errDetail}`, confirmButtonColor: '#22c55e'});
         }
     } catch (e) {
         Swal.fire({icon: 'error', title: 'Error', text: e.message, confirmButtonColor: '#22c55e'});

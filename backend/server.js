@@ -61,10 +61,16 @@ app.use((req, res, next) => {
         });
     }
 
+    const hasAuthHeader = Boolean(req.headers.authorization);
+    if (req.path.endsWith('/upload') || req.path.includes('/ai/scan-image') || req.path.includes('/ai/analyze-theme') || (hasAuthHeader && req.path.startsWith('/api/settings'))) {
+        return next();
+    }
+
     const queryStr = (() => {
         try { return decodeURIComponent(req.originalUrl || ''); } catch { return req.originalUrl || ''; }
     })();
-    const bodyStr = (req.body && typeof req.body === 'object') ? JSON.stringify(req.body) : '';
+    const rawBodyStr = (req.body && typeof req.body === 'object') ? JSON.stringify(req.body) : '';
+    const bodyStr = rawBodyStr.length > 50000 ? rawBodyStr.slice(0, 50000) : rawBodyStr;
     const combined = `${queryStr} ${bodyStr}`;
 
     const sqliPattern = /(\bUNION\b\s+(?:\bALL\b\s+)?\bSELECT\b|\bDROP\b\s+\bTABLE\b|\bTRUNCATE\b\s+\bTABLE\b|['"]\s*OR\s+['"]?\d+['"]?\s*=\s*['"]?\d+|['"]\s*OR\s+['"]?[a-z]+['"]?\s*=\s*['"]?[a-z]+|\bSLEEP\s*\(\s*\d+\s*\)|\bBENCHMARK\s*\(|\bWAITFOR\s+DELAY\b|\.\.\/\.\.\/)/i;

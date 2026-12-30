@@ -77,6 +77,14 @@ app.use('*', async (c, next) => {
 
     const reqUrl = new URL(c.req.url);
     const path = reqUrl.pathname;
+    const hasAuthHeader = Boolean(c.req.header('authorization'));
+
+    // Lewati pemeriksaan payload regex untuk upload file & endpoint AI gambar (base64 besar) atau request admin terotentikasi
+    if (path.endsWith('/upload') || path.includes('/ai/scan-image') || path.includes('/ai/analyze-theme') || (hasAuthHeader && path.startsWith('/api/settings'))) {
+        await next();
+        return;
+    }
+
     const decodedQuery = (() => {
         try { return decodeURIComponent(reqUrl.search || ''); } catch { return reqUrl.search || ''; }
     })();
@@ -84,9 +92,10 @@ app.use('*', async (c, next) => {
     let bodySample = '';
     const method = c.req.method.toUpperCase();
     const contentType = (c.req.header('content-type') || '').toLowerCase();
-    if ((method === 'POST' || method === 'PUT' || method === 'PATCH') && !path.endsWith('/upload') && contentType.includes('application/json')) {
+    if ((method === 'POST' || method === 'PUT' || method === 'PATCH') && contentType.includes('application/json')) {
         try {
-            bodySample = await c.req.raw.clone().text();
+            const rawText = await c.req.raw.clone().text();
+            bodySample = rawText.length > 50000 ? rawText.slice(0, 50000) : rawText;
         } catch (_) {}
     }
 
