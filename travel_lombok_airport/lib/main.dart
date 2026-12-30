@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,7 +33,7 @@ class WebViewPage extends StatefulWidget {
   State<WebViewPage> createState() => _WebViewPageState();
 }
 
-class _WebViewPageState extends State<WebViewPage> {
+class _WebViewPageState extends State<WebViewPage> with WidgetsBindingObserver {
   static const String _initialUrl = 'https://travellombokairport.com/?app=1';
 
   /// CSS & JS to prevent long-press context menu, link URL preview, text
@@ -96,10 +97,12 @@ class _WebViewPageState extends State<WebViewPage> {
   late final WebViewController _controller;
 
   bool _hasError = false;
+  bool _isCheckingConnection = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -129,8 +132,52 @@ class _WebViewPageState extends State<WebViewPage> {
             return NavigationDecision.navigate;
           },
         ),
-      )
-      ..loadRequest(Uri.parse(_initialUrl));
+      );
+
+    _checkConnectionAndLoad();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _hasError) {
+      _checkConnectionAndLoad();
+    }
+  }
+
+  Future<bool> _hasInternetConnection() async {
+    try {
+      final result = await InternetAddress.lookup('travellombokairport.com')
+          .timeout(const Duration(seconds: 4));
+      return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _checkConnectionAndLoad() async {
+    if (mounted) {
+      setState(() => _isCheckingConnection = true);
+    }
+    final online = await _hasInternetConnection();
+    if (!mounted) return;
+    if (!online) {
+      setState(() {
+        _hasError = true;
+        _isCheckingConnection = false;
+      });
+      return;
+    }
+    setState(() {
+      _hasError = false;
+      _isCheckingConnection = false;
+    });
+    _controller.loadRequest(Uri.parse(_initialUrl));
   }
 
   Future<void> _injectNoCallout() async {
@@ -184,19 +231,19 @@ class _WebViewPageState extends State<WebViewPage> {
         }
       },
       child: Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: [
-              WebViewWidget(controller: _controller),
-              if (_hasError)
-                _OfflineErrorView(
-                  onRetry: () {
-                    setState(() => _hasError = false);
-                    _controller.loadRequest(Uri.parse(_initialUrl));
-                  },
+        body: Stack(
+          children: [
+            SafeArea(
+              child: WebViewWidget(controller: _controller),
+            ),
+            if (_hasError)
+              Positioned.fill(
+                child: _OfflineErrorView(
+                  isRetrying: _isCheckingConnection,
+                  onRetry: _checkConnectionAndLoad,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -204,46 +251,165 @@ class _WebViewPageState extends State<WebViewPage> {
 }
 
 class _OfflineErrorView extends StatelessWidget {
-  const _OfflineErrorView({required this.onRetry});
+  const _OfflineErrorView({
+    required this.onRetry,
+    this.isRetrying = false,
+  });
 
   final VoidCallback onRetry;
+  final bool isRetrying;
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.wifi_off_rounded,
-                size: 64,
-                color: Colors.grey,
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF094A3B),
+            Color(0xFF0B5D4B),
+            Color(0xFF0F3D5E),
+          ],
+        ),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 380),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFDFBF7),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE6E0D4)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x3D000000),
+                    blurRadius: 36,
+                    offset: Offset(0, 18),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Koneksi Terputus',
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Pastikan internet Anda aktif, lalu coba muat ulang halaman.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[700],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFFECACA)),
                     ),
-                textAlign: TextAlign.center,
+                    child: const Icon(
+                      Icons.wifi_off_rounded,
+                      size: 38,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'ANDA SEDANG OFFLINE',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.6,
+                      color: Color(0xFFB87333),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Tidak Ada Koneksi Internet',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF131D24),
+                      height: 1.25,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Harap hubungkan perangkat Anda ke jaringan Wi-Fi atau data seluler untuk mengakses layanan Travel Lombok Airport.',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: Color(0xFF52606D),
+                      height: 1.55,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F4EE),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE6E0D4)),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Saran Pemecahan:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF131D24),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          '• Aktifkan Wi-Fi atau paket data seluler Anda\n• Pastikan Mode Pesawat tidak dalam keadaan aktif',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF52606D),
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton.icon(
+                      onPressed: isRetrying ? null : onRetry,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF0B5D4B),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: isRetrying
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.refresh_rounded),
+                      label: Text(
+                        isRetrying ? 'Memeriksa Koneksi...' : 'Hubungkan Ulang',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba Lagi'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

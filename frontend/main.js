@@ -10192,6 +10192,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.detectWebViewAppMode() && typeof window.showWebViewSplash === 'function') {
         window.showWebViewSplash();
     }
+    if (window.detectWebViewAppMode() && typeof window.initWebViewOfflineGuard === 'function') {
+        window.initWebViewOfflineGuard();
+    }
 
     // Inisialisasi Fitur Auto-Refresh Persis Seperti Proyek bapas_medan_node
     initBapasAutoRefreshModule();
@@ -10417,6 +10420,48 @@ window.closeWebViewSplash = () => {
         document.documentElement.classList.remove('is-webview-splash-active');
         splash.remove();
     }, 350);
+};
+
+window.initWebViewOfflineGuard = () => {
+    const renderOfflineOverlay = () => {
+        if (document.getElementById('ios-webview-offline')) return;
+        const el = document.createElement('div');
+        el.id = 'ios-webview-offline';
+        el.className = 'ios-offline-overlay';
+        el.innerHTML = `
+            <div class="ios-offline-card" role="alertdialog" aria-modal="true">
+                <div class="ios-offline-icon"><i class="fa-solid fa-wifi"></i></div>
+                <div class="ios-offline-eyebrow">ANDA SEDANG OFFLINE</div>
+                <h2>Tidak Ada Koneksi Internet</h2>
+                <p>Harap hubungkan perangkat Anda ke jaringan Wi-Fi atau data seluler untuk mengakses layanan Travel Lombok Airport.</p>
+                <div class="ios-offline-tips">
+                    <strong>Saran Pemecahan:</strong><br>
+                    &bull; Aktifkan Wi-Fi atau paket data seluler Anda<br>
+                    &bull; Pastikan Mode Pesawat tidak dalam keadaan aktif
+                </div>
+                <button type="button" class="ios-offline-retry" onclick="window.retryWebViewConnection()">
+                    <i class="fa-solid fa-rotate-right"></i> Hubungkan Ulang
+                </button>
+            </div>
+        `;
+        document.body.appendChild(el);
+    };
+
+    const removeOfflineOverlay = () => {
+        const el = document.getElementById('ios-webview-offline');
+        if (el) el.remove();
+    };
+
+    window.retryWebViewConnection = () => {
+        if (navigator.onLine) {
+            removeOfflineOverlay();
+            window.location.reload();
+        }
+    };
+
+    if (!navigator.onLine) renderOfflineOverlay();
+    window.addEventListener('offline', renderOfflineOverlay);
+    window.addEventListener('online', removeOfflineOverlay);
 };
 
 window.openIosMoreSheet = () => {

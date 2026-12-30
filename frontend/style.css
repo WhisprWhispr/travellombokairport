@@ -6482,6 +6482,94 @@ body.is-webview-app #ai-chat-widget {
   background: rgba(255, 255, 255, 0.2);
 }
 
+/* 5. Full-Screen Offline Guard untuk WebView App */
+.ios-offline-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: linear-gradient(160deg, #094A3B 0%, #0B5D4B 45%, #0F3D5E 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.ios-offline-card {
+  width: 100%;
+  max-width: 380px;
+  background: #FDFBF7;
+  border: 1px solid #E6E0D4;
+  border-radius: 24px;
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.ios-offline-icon {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.ios-offline-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #B87333;
+  margin-bottom: 6px;
+}
+
+.ios-offline-card h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.38rem;
+  color: #131D24;
+  margin: 0 0 10px;
+}
+
+.ios-offline-card p {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #52606D;
+  margin: 0 0 16px;
+}
+
+.ios-offline-tips {
+  background: #F7F4EE;
+  border: 1px solid #E6E0D4;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #52606D;
+  margin-bottom: 20px;
+}
+
+.ios-offline-retry {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary-green);
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 
 
 
