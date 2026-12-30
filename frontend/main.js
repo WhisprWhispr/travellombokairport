@@ -10340,7 +10340,7 @@ window.showWebViewSplash = () => {
     if (existing) {
         // Jika sudah dirender instan dari index.html dan belum ada timer, pastikan tetap auto-close
         if (document.documentElement.classList.contains('is-webview-splash-active') && !window._webviewSplashTimer) {
-            window._webviewSplashTimer = setTimeout(() => window.closeWebViewSplash(), 2400);
+            window._webviewSplashTimer = setTimeout(() => window.closeWebViewSplash(), 4500);
         }
         return;
     }
@@ -10395,10 +10395,10 @@ window.showWebViewSplash = () => {
 
     document.body.appendChild(splash);
 
-    // Otomatis tutup halus setelah animasi splash selesai (2.4 detik)
+    // Otomatis tutup halus setelah animasi splash selesai (4.5 detik)
     window._webviewSplashTimer = setTimeout(() => {
         window.closeWebViewSplash();
-    }, 2400);
+    }, 4500);
 };
 
 window.closeWebViewSplash = () => {

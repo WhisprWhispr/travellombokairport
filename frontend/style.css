@@ -6425,7 +6425,7 @@ body.is-webview-app #ai-chat-widget {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #F3D19C, #FFFFFF);
-  animation: iosSplashLoad 2.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation: iosSplashLoad 4.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
 @keyframes iosSplashLoad {
