@@ -5920,42 +5920,158 @@ body.is-webview-app {
 }
 
 body.is-webview-app {
-  padding-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
   padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   background: var(--bg-light) !important;
 }
 
-/* Sembunyikan Navbar Web & Footer Web saat di dalam WebView App */
-body.is-webview-app .navbar {
+/* Saat preview ?app=1 di layar lebar (desktop/tablet), tampilkan dalam frame ukuran HP yang rapi */
+@media (min-width: 541px) {
+  html.is-webview-app {
+    background: #E8E3D9;
+  }
+  body.is-webview-app {
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    min-height: 100vh;
+    box-shadow: 0 0 40px rgba(19, 29, 36, 0.14);
+    border-left: 1px solid #D8D0C2;
+    border-right: 1px solid #D8D0C2;
+  }
+  body.is-webview-app .ios-app-topbar,
+  body.is-webview-app .ios-bottom-tabbar,
+  body.is-webview-app .ios-more-sheet-overlay {
+    max-width: 480px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+  }
+}
+
+/* Sembunyikan Navbar Web, Footer Web & Bottom Marquee Bar agar tidak menabrak iOS Tab Bar */
+body.is-webview-app .navbar,
+body.is-webview-app .footer,
+body.is-webview-app #event-mode-banner {
   display: none !important;
 }
 
-body.is-webview-app .footer {
-  display: none !important;
-}
-
+/* Tata letak Hero & Kartu khusus Mobile App (1 Kolom Rapi, Tanpa Tumpuk) */
 body.is-webview-app .hero {
   margin-top: 0 !important;
   min-height: auto !important;
   height: auto !important;
-  padding: 36px 0 42px !important;
+  padding: 28px 0 32px !important;
+}
+
+body.is-webview-app .hero-container {
+  flex-direction: column !important;
+  gap: 22px !important;
+}
+
+body.is-webview-app .hero-title {
+  font-size: 2rem !important;
+  margin-bottom: 12px !important;
+}
+
+body.is-webview-app .hero-subtitle {
+  font-size: 0.92rem !important;
+  margin-bottom: 20px !important;
+}
+
+body.is-webview-app .hero-buttons {
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-bottom: 20px !important;
+}
+
+body.is-webview-app .hero-buttons .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+body.is-webview-app .hero-features {
+  gap: 10px 14px !important;
+  padding-top: 14px !important;
+}
+
+body.is-webview-app .hero-features span {
+  font-size: 0.78rem !important;
+}
+
+body.is-webview-app .hero-right {
+  width: 100% !important;
+}
+
+body.is-webview-app .booking-card {
+  padding: 20px 18px !important;
+}
+
+body.is-webview-app .booking-card .select-wrapper {
+  padding: 10px 12px !important;
+}
+
+body.is-webview-app .booking-card .select-wrapper select,
+body.is-webview-app .booking-card .select-wrapper input {
+  font-size: 0.86rem !important;
+}
+
+/* Hilangkan overlap negatif pada Widget Cuaca di Mode App */
+body.is-webview-app #weather-widget-section {
+  margin-top: 16px !important;
+  margin-bottom: 8px !important;
+}
+
+body.is-webview-app #lombok-weather-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 16px !important;
+  gap: 12px !important;
+}
+
+body.is-webview-app #weather-stats-container {
+  margin-left: 0 !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+  padding-top: 12px;
+  border-top: 1px dashed #E6E0D4;
+}
+
+body.is-webview-app .weather-divider {
+  display: none !important;
+}
+
+body.is-webview-app .section {
+  padding: 44px 0 !important;
+}
+
+body.is-webview-app .section-title {
+  margin-bottom: 28px !important;
+}
+
+body.is-webview-app .section-title h2 {
+  font-size: 1.65rem !important;
+}
+
+body.is-webview-app .packages-grid,
+body.is-webview-app .fleet-grid,
+body.is-webview-app .services-grid,
+body.is-webview-app .blog-grid {
+  grid-template-columns: 1fr !important;
+  gap: 16px !important;
 }
 
 body.is-webview-app .editorial-page-header,
 body.is-webview-app .contact-hero,
 body.is-webview-app .about-hero {
-  padding-top: 32px !important;
-  padding-bottom: 42px !important;
+  padding-top: 28px !important;
+  padding-bottom: 36px !important;
 }
 
 /* Angkat widget floating agar tidak tertutup iOS Bottom Tab Bar */
 body.is-webview-app #ai-chat-widget {
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   right: 14px !important;
-}
-
-body.is-webview-app #event-mode-banner {
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 /* 1. iOS Top Navigation Bar */
@@ -5990,9 +6106,10 @@ body.is-webview-app #event-mode-banner {
 }
 
 .ios-topbar-logo {
-  height: 30px;
+  height: 44px;
   width: auto;
   object-fit: contain;
+  margin: -6px 0;
 }
 
 .ios-back-btn {
