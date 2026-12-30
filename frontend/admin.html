@@ -6,33 +6,35 @@
     <title>Admin Panel - Travel Lombok Airport</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./style.css?v=10">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="manifest" href="/manifest-admin.json">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#0B5D4B">
   <script src="/protect.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
   <body class="admin-body bg-light">
     
     <!-- Login Overlay -->
-    <div id="login-container" style="display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: var(--bg-light); z-index: 1000;">
-      <div class="glass-panel" style="padding: 40px; width: 100%; max-width: 400px; text-align: center;">
-        <h2 style="color: var(--primary-blue); margin-bottom: 20px;">Admin Login</h2>
+    <div id="login-container" style="display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; background: #F7F4EE; z-index: 1000; padding: 20px; box-sizing: border-box;">
+      <div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; box-shadow: 0 18px 40px -12px rgba(19, 29, 36, 0.12); padding: 38px 32px; width: 100%; max-width: 410px; text-align: center;">
+        <img src="/logo.png" alt="Travel Lombok Airport" style="height: 54px; object-fit: contain; margin-bottom: 14px;">
+        <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #B87333; margin-bottom: 4px;">INTERNAL WORKSPACE</div>
+        <h2 style="font-family: 'Playfair Display', Georgia, serif; color: #131D24; margin: 0 0 22px; font-size: 1.75rem;">Admin Login</h2>
         <form id="login-form">
           <div class="form-group mb-3 text-start">
-            <label>Email</label>
-            <input type="email" id="login-email" class="form-control" required placeholder="admin@example.com">
+            <label style="font-weight: 700; color: #131D24; font-size: 0.85rem;">Email</label>
+            <input type="email" id="login-email" class="form-control" required placeholder="admin@travellombokairport.com">
           </div>
           <div class="form-group mb-4 text-start">
-            <label>Password</label>
+            <label style="font-weight: 700; color: #131D24; font-size: 0.85rem;">Password</label>
             <div style="position: relative;">
               <input type="password" id="login-password" class="form-control" required placeholder="••••••••" style="padding-right: 40px;">
-              <i class="fa-solid fa-eye-slash" id="toggle-password" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b;" onclick="
+              <i class="fa-solid fa-eye-slash" id="toggle-password" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #52606D;" onclick="
                 const p = document.getElementById('login-password');
                 if(p.type === 'password') {
                   p.type = 'text';
@@ -45,13 +47,13 @@
                 }
               "></i>
             </div>
-            <div style="text-align: right; margin-top: 5px;">
-              <a href="#" id="forgot-password-link" style="font-size: 0.85rem; color: var(--primary-blue); text-decoration: none;">Lupa Sandi?</a>
+            <div style="text-align: right; margin-top: 6px;">
+              <a href="#" id="forgot-password-link" style="font-size: 0.83rem; color: #B87333; font-weight: 700; text-decoration: none;">Lupa Sandi?</a>
             </div>
           </div>
           <div class="cf-turnstile mb-3 text-start" data-sitekey="0x4AAAAAAEY5_o0-MiC2wPpS"></div>
-          <button type="submit" class="btn btn-primary w-100" id="login-btn">
-            Login
+          <button type="submit" class="btn btn-green w-100" id="login-btn" style="padding: 13px; border-radius: 10px; font-weight: 700;">
+            Masuk ke Panel Admin
           </button>
         </form>
         <p id="login-error" class="text-danger mt-3" style="display: none; font-size: 0.9rem;"></p>
@@ -60,10 +62,13 @@
 
     <div class="admin-container" id="admin-dashboard" style="display: none;">
       <!-- Sidebar -->
-      <aside class="admin-sidebar glass-panel">
+      <aside class="admin-sidebar">
         <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
-          <h2>Admin Panel</h2>
-          <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.remove('active')" style="display: none; background: none; border: none; font-size: 1.5rem; color: var(--text-gray); cursor: pointer;"><i class="fa-solid fa-times"></i></button>
+          <div>
+            <div style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.16em; color: #E7C18E; text-transform: uppercase; margin-bottom: 2px;">TRAVEL LOMBOK</div>
+            <h2>Admin Panel</h2>
+          </div>
+          <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.remove('active')" style="display: none; background: none; border: none; font-size: 1.5rem; color: #FAF8F4; cursor: pointer;"><i class="fa-solid fa-times"></i></button>
         </div>
         <ul class="sidebar-menu">
           <li><a href="#" class="active" onclick="showTab('items')"><i class="fa-solid fa-list"></i> Manage Items</a></li>
@@ -87,22 +92,22 @@
           <li><a href="#" onclick="showTab('users')"><i class="fa-solid fa-users"></i> Pengguna</a></li>
           <li><a href="#" onclick="showTab('login-logs')"><i class="fa-solid fa-history"></i> Log Aktivitas Login</a></li>
           <li><a href="/"><i class="fa-solid fa-globe"></i> View Site</a></li>
-          <li style="margin-top: 20px;"><a href="#" onclick="installPWA(event)" style="background: #10b981; color: white; border-radius: 8px;"><i class="fa-solid fa-download"></i> Unduh App Admin</a></li>
-          <li style="margin-top: 5px;"><a href="#" id="reset-password-btn" style="background: var(--primary-blue); color: white; border-radius: 8px;"><i class="fa-solid fa-key"></i> Ubah Sandi Saya</a></li>
-          <li style="margin-top: 5px;"><a href="#" id="logout-btn" class="text-danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+          <li style="margin-top: 20px;"><a href="#" onclick="installPWA(event)" style="background: #0B5D4B; color: #FAF8F4; border-radius: 8px;"><i class="fa-solid fa-download"></i> Unduh App Admin</a></li>
+          <li style="margin-top: 6px;"><a href="#" id="reset-password-btn" style="background: rgba(255,255,255,0.08); color: #FAF8F4; border: 1px solid rgba(230,224,212,0.2); border-radius: 8px;"><i class="fa-solid fa-key"></i> Ubah Sandi Saya</a></li>
+          <li style="margin-top: 6px;"><a href="#" id="logout-btn" style="color: #FCA5A5;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
         </ul>
       </aside>
 
       <!-- Main Content -->
       <main class="admin-main">
-        <header class="admin-header glass-panel">
+        <header class="admin-header">
           <div style="display: flex; align-items: center; width: 100%; position: relative; justify-content: center;">
-            <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.add('active')" style="display: none; position: absolute; left: 0; background: none; border: none; font-size: 1.5rem; color: var(--primary-blue); cursor: pointer;"><i class="fa-solid fa-bars"></i></button>
+            <button class="mobile-admin-toggle" onclick="document.querySelector('.admin-sidebar').classList.add('active')" style="display: none; position: absolute; left: 0; background: none; border: none; font-size: 1.5rem; color: #131D24; cursor: pointer;"><i class="fa-solid fa-bars"></i></button>
             <h1 style="margin: 0;">Dashboard</h1>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-outline" style="border-color: #10b981; color: #10b981;" onclick="showAdminTutorial()"><i class="fa-solid fa-circle-question"></i> Panduan</button>
-            <button id="guide-item-btn" class="btn btn-outline" style="border-color: #3b82f6; color: #3b82f6; display:none;" onclick="showManageItemTutorial()"><i class="fa-solid fa-info-circle"></i> Panduan Item</button>
+            <button class="btn btn-outline" style="border-color: #0B5D4B; color: #0B5D4B;" onclick="showAdminTutorial()"><i class="fa-solid fa-circle-question"></i> Panduan</button>
+            <button id="guide-item-btn" class="btn btn-outline" style="border-color: #B87333; color: #B87333; display:none;" onclick="showManageItemTutorial()"><i class="fa-solid fa-info-circle"></i> Panduan Item</button>
             <button id="add-item-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add New Item</button>
             <button id="add-booking-btn" class="btn btn-primary" style="display: none;"><i class="fa-solid fa-plus"></i> Tambah Jadwal Manual</button>
             <button id="add-gallery-btn" class="btn btn-primary" style="display: none;"><i class="fa-solid fa-plus"></i> Tambah Foto Galeri</button>

@@ -1855,120 +1855,113 @@ const fetchAdminStats = async () => {
 
 window.showAdminTutorial = () => {
     Swal.fire({
-        title: '<strong style="color: #1e293b; font-size: 1.5rem;">Panduan Lengkap Panel Admin</strong>',
+        title: '<span style="font-family: \'Playfair Display\', Georgia, serif; color: #131D24; font-size: 1.55rem;">Panduan Operasional Panel Admin</span>',
         html: `
             <style>
                 .tutorial-grid {
                     display: grid;
                     grid-template-columns: 1fr;
-                    gap: 15px;
-                    max-height: 60vh;
+                    gap: 12px;
+                    max-height: 62vh;
                     overflow-y: auto;
-                    padding-right: 10px;
+                    padding-right: 8px;
                 }
-                @media (min-width: 600px) {
+                @media (min-width: 640px) {
                     .tutorial-grid {
                         grid-template-columns: 1fr 1fr;
                     }
                 }
                 .tutorial-card {
-                    padding: 15px;
+                    padding: 15px 16px;
                     border-radius: 12px;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                    background: #FDFBF7;
+                    border: 1px solid #E6E0D4;
+                    border-left: 3px solid #0B5D4B;
                     text-align: left;
                     display: flex;
                     flex-direction: column;
                 }
+                .tutorial-card.gold-accent {
+                    border-left-color: #B87333;
+                }
                 .tutorial-card h4 {
-                    margin: 0 0 8px 0;
-                    font-size: 1rem;
+                    margin: 0 0 6px 0;
+                    font-size: 0.95rem;
+                    font-weight: 700;
+                    color: #131D24;
                     display: flex;
                     align-items: center;
                     gap: 8px;
                 }
+                .tutorial-card h4 i {
+                    color: #0B5D4B;
+                }
+                .tutorial-card.gold-accent h4 i {
+                    color: #B87333;
+                }
                 .tutorial-card p {
                     margin: 0;
-                    font-size: 0.85rem;
-                    line-height: 1.5;
+                    font-size: 0.83rem;
+                    line-height: 1.55;
                     flex-grow: 1;
-                    color: #475569;
+                    color: #52606D;
                 }
-                /* Custom Scrollbar for the tutorial */
-                .tutorial-grid::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .tutorial-grid::-webkit-scrollbar-track {
-                    background: #f1f5f9;
-                    border-radius: 4px;
-                }
-                .tutorial-grid::-webkit-scrollbar-thumb {
-                    background: #cbd5e1;
-                    border-radius: 4px;
-                }
+                .tutorial-grid::-webkit-scrollbar { width: 6px; }
+                .tutorial-grid::-webkit-scrollbar-track { background: #F7F4EE; border-radius: 4px; }
+                .tutorial-grid::-webkit-scrollbar-thumb { background: #D2C9B8; border-radius: 4px; }
             </style>
-            <div style="text-align: left; font-size: 0.9rem; color: #475569;">
-                <p style="margin-bottom: 20px; text-align: center;">Selamat datang di Pusat Kendali Travel Anda. Berikut panduan lengkap untuk setiap menu:</p>
+            <div style="text-align: left; font-size: 0.9rem; color: #52606D;">
+                <p style="margin-bottom: 18px; text-align: center;">Ringkasan fungsi utama di Panel Admin <strong>Travel Lombok Airport</strong> (termasuk fitur tema, kalender armada, dan automasi terbaru):</p>
                 
                 <div class="tutorial-grid">
-                    <div class="tutorial-card" style="background: #eff6ff; border-left: 5px solid #3b82f6;">
-                        <h4 style="color: #1e40af;"><i class="fa-solid fa-list"></i> 1. Manage Items</h4>
-                        <p>Menu untuk mengatur "Etalase" website Anda. Di sini Anda dapat <strong>menambahkan, mengedit, atau menghapus</strong> daftar armada mobil, motor, dan paket tour yang ditampilkan kepada pelanggan beserta harganya.</p>
+                    <div class="tutorial-card">
+                        <h4><i class="fa-solid fa-list"></i> 1. Manage Items &amp; Kalender Armada</h4>
+                        <p>Kelola daftar mobil, motor, paket tour, antar-jemput, dan drone. Mobil &amp; motor otomatis terhubung ke <strong>Kalender Ketersediaan Real-Time</strong> di web utama untuk mencegah bentrok jadwal.</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #fdf4ff; border-left: 5px solid #d946ef;">
-                        <h4 style="color: #86198f;"><i class="fa-solid fa-shopping-cart"></i> 2. Pesanan Web (Order)</h4>
-                        <p>Menampilkan riwayat pesanan (Paket Tour) yang melakukan pembayaran otomatis via QRIS. Jika statusnya "PAID", pesanan sudah lunas. Anda bisa melihat bukti dan detail pesanan tamu di sini.</p>
+                    <div class="tutorial-card gold-accent">
+                        <h4><i class="fa-solid fa-shopping-cart"></i> 2. Pesanan Web &amp; Booking Web</h4>
+                        <p>Pantau order QRIS/VA/Transfer dan permintaan sewa/antar-jemput. Dari tab <strong>Booking Web</strong>, tugaskan supir agar order tampil di Portal Supir.</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #e0f2fe; border-left: 5px solid #0ea5e9;">
-                        <h4 style="color: #0369a1;"><i class="fa-solid fa-laptop"></i> 3. Booking Web</h4>
-                        <p>Semua request booking rental kendaraan atau antar-jemput yang masuk dari website akan muncul di sini. Di sini Anda <strong>WAJIB menugaskan supir</strong> (Assign Supir) agar pesanan dapat diproses oleh driver.</p>
+                    <div class="tutorial-card">
+                        <h4><i class="fa-solid fa-calendar-alt"></i> 3. Jadwal Manual &amp; Manajemen Supir</h4>
+                        <p>Catat booking offline dari WhatsApp di <strong>Jadwal Manual</strong> agar kalender ketersediaan ikut terkunci, dan daftarkan HP + PIN 6 digit supir di <strong>Manajemen Supir</strong>.</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #fff7ed; border-left: 5px solid #f97316;">
-                        <h4 style="color: #9a3412;"><i class="fa-solid fa-calendar-alt"></i> 4. Jadwal Manual</h4>
-                        <p>Gunakan menu ini jika Anda mendapat pesanan dari telepon/WA (offline). Input data tamu secara manual ke sistem agar jadwal supir/armada tidak bentrok dengan pesanan dari website.</p>
+                    <div class="tutorial-card gold-accent">
+                        <h4><i class="fa-solid fa-tags"></i> 4. Galeri, Blog &amp; Promo</h4>
+                        <p>Unggah foto dokumentasi ke Galeri, tulis artikel wisata SEO di Blog, dan kelola kode voucher diskon serta kuota pemakaian di <strong>Kelola Promo</strong>.</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #f8fafc; border-left: 5px solid #64748b;">
-                        <h4 style="color: #334155;"><i class="fa-solid fa-camera"></i> 5. Kelola Galeri</h4>
-                        <p>Tempat untuk mengunggah foto-foto dokumentasi perjalanan atau armada. Foto yang diunggah di sini akan otomatis tampil di halaman "Galeri" pada website utama.</p>
+                    <div class="tutorial-card">
+                        <h4><i class="fa-solid fa-star"></i> 5. Ulasan Web, Item &amp; Keuangan</h4>
+                        <p>Moderasi ulasan pengunjung dan rating per item, pantau saldo pendapatan di <strong>Penarikan Dana</strong>, serta cek grafik pengunjung di Statistik.</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #f0fdf4; border-left: 5px solid #22c55e;">
-                        <h4 style="color: #166534;"><i class="fa-solid fa-car"></i> 6. Manajemen Supir</h4>
-                        <p>Tempat mendaftarkan tim supir. Masukkan <strong>Nomor HP</strong> dan buat <strong>PIN 6 Angka</strong>. Nomor dan PIN ini akan digunakan oleh supir untuk login ke portal Driver mereka.</p>
+                    <div class="tutorial-card gold-accent">
+                        <h4><i class="fa-solid fa-brain"></i> 6. AIRA AI &amp; Automasi Cron</h4>
+                        <p>Latih chatbot AIRA lewat <strong>Knowledge Base</strong>, cek riwayat chat/laporan AI, dan pantau jadwal <strong>Automasi &amp; Cron</strong> (pengingat H-1 &amp; email ulasan H+1).</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #fef2f2; border-left: 5px solid #ef4444;">
-                        <h4 style="color: #991b1b;"><i class="fa-solid fa-star"></i> 7. Kelola Ulasan</h4>
-                        <p>Memantau review atau ulasan yang diberikan oleh pelanggan di website. Anda bisa menghapus ulasan yang spam atau tidak pantas agar tidak tampil di publik.</p>
+                    <div class="tutorial-card">
+                        <h4><i class="fa-solid fa-palette"></i> 7. Pengaturan Global: Tema &amp; Ucapan</h4>
+                        <p>Atur Maintenance Mode, High Season, <strong>Popup Ucapan Hari Raya</strong>, serta <strong>Mode Tema Website Otomatis</strong> (preset hari raya atau upload gambar agar AI langsung mengubah palet warna web).</p>
                     </div>
 
-                    <div class="tutorial-card" style="background: #f0fdfa; border-left: 5px solid #14b8a6;">
-                        <h4 style="color: #115e59;"><i class="fa-solid fa-money-bill-wave"></i> 8. Penarikan Dana</h4>
-                        <p>Pusat keuangan Anda. Semua pendapatan dari tamu via pembayaran online masuk ke Saldo Aktif. Tarik uang ke rekening pribadi dengan menekan tombol <strong>Ajukan Penarikan</strong>.</p>
-                    </div>
-
-                    <div class="tutorial-card" style="background: #fffbeb; border-left: 5px solid #f59e0b;">
-                        <h4 style="color: #b45309;"><i class="fa-solid fa-chart-bar"></i> 9. Statistik Web</h4>
-                        <p>Atur angka statistik yang tampil di halaman utama website, seperti jumlah "Customer Puas", "Armada Terawat", atau "Trip Selesai" untuk meyakinkan calon pelanggan.</p>
-                    </div>
-
-                    <div class="tutorial-card" style="background: #f3f4f6; border-left: 5px solid #9ca3af;">
-                        <h4 style="color: #374151;"><i class="fa-solid fa-cog"></i> 10. Pengaturan Global</h4>
-                        <p>Menu untuk menghidupkan/mematikan fitur di website (misal: fitur Sewa Drone), serta mengelola video portofolio hasil dokumentasi drone Anda.</p>
+                    <div class="tutorial-card gold-accent">
+                        <h4><i class="fa-solid fa-arrows-rotate"></i> 8. Auto-Refresh &amp; Keamanan</h4>
+                        <p>Gunakan panel <strong>Refresh Otomatis</strong> (1 detik / 2 menit / Manual) di bar atas untuk memantau pesanan masuk secara langsung tanpa berkedip, serta pantau <strong>Log Aktivitas Login</strong>.</p>
                     </div>
                 </div>
             </div>
         `,
-        width: 800,
-        icon: 'info',
-        confirmButtonText: '<i class="fa-solid fa-check-circle"></i> Saya Mengerti',
-        confirmButtonColor: '#2563eb',
-        padding: '2em',
-        background: '#ffffff',
-        backdrop: `rgba(15, 23, 42, 0.8)`
+        width: 820,
+        confirmButtonText: 'Saya Mengerti',
+        confirmButtonColor: '#0B5D4B',
+        padding: '1.8em',
+        background: '#FFFFFF',
+        backdrop: 'rgba(16, 33, 38, 0.78)'
     }).then(() => {
         localStorage.setItem('adminTutorialSeen', 'true');
     });
