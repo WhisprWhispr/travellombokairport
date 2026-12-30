@@ -10,83 +10,62 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 window.installPWA = async (event) => {
   if (event) event.preventDefault();
-  
-  if (deferredPrompt) {
-    // Show the install prompt
-    deferredPrompt.prompt();
-    // Wait for the user to respond to the prompt
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log(`User response to the install prompt: ${outcome}`);
-    // We've used the prompt, and can't use it again, throw it away
-    deferredPrompt = null;
-  } else {
-    // Fallback if PWA is already installed or not supported
-    const isLocalIP = window.location.hostname.match(/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+/);
-    
-    if (isLocalIP && window.location.protocol === 'http:') {
-        Swal.fire({
-            icon: 'info',
-            title: 'Mode Testing Lokal',
-            html: 'Fitur Unduh Aplikasi (PWA) diblokir sementara oleh Google Chrome karena Anda mengakses via IP Lokal <b>' + window.location.hostname + ' (HTTP)</b>.<br><br>Fitur ini akan otomatis berfungsi 100% saat website sudah di-online-kan (menggunakan <b>HTTPS</b>) atau jika dibuka lewat <b>localhost</b>.',
-            confirmButtonColor: '#22c55e',
-            confirmButtonText: 'Mengerti'
-        });
-    } else {
-        // Check if it's a mobile device
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
-        if (isIOS) {
-            Swal.fire({
-                icon: 'info',
-                title: '📲 Cara Install di iPhone/iPad',
-                html: `
-                    <div style="text-align:left; font-size: 0.9rem; line-height: 1.8;">
-                        <b>Langkah-langkah install:</b><br>
-                        1. Ketuk tombol <b>Share</b> (kotak dengan panah ↑) di bawah layar<br>
-                        2. Gulir ke bawah, pilih <b>"Add to Home Screen"</b><br>
-                        3. Ketuk <b>"Add"</b> di pojok kanan atas<br><br>
-                        ✅ Aplikasi Travel Lombok Airport akan muncul di layar utama Anda!
-                    </div>
-                `,
-                confirmButtonColor: '#22c55e',
-                confirmButtonText: 'Mengerti'
-            });
-        } else if (isMobile) {
-            Swal.fire({
-                icon: 'info',
-                title: '📲 Cara Install Aplikasi',
-                html: `
-                    <div style="text-align:left; font-size: 0.9rem; line-height: 1.8;">
-                        <b>Langkah-langkah install di Android:</b><br>
-                        1. Ketuk menu <b>⋮</b> (tiga titik) di pojok kanan atas Chrome<br>
-                        2. Pilih <b>"Add to Home screen"</b> atau <b>"Install app"</b><br>
-                        3. Ketuk <b>"Install"</b><br><br>
-                        ✅ Aplikasi Travel Lombok Airport siap digunakan!
-                    </div>
-                `,
-                confirmButtonColor: '#22c55e',
-                confirmButtonText: 'Mengerti'
-            });
-        } else {
-            Swal.fire({
-                icon: 'info',
-                title: '💻 Cara Install Aplikasi',
-                html: `
-                    <div style="text-align:left; font-size: 0.9rem; line-height: 1.8;">
-                        <b>Install di Chrome (Desktop):</b><br>
-                        1. Klik ikon <b>⊕</b> di pojok kanan address bar<br>
-                        2. Pilih <b>"Install Travel Lombok Airport"</b><br><br>
-                        <b>Atau:</b> Menu ⋮ → <b>"Cast, save, and share"</b> → <b>"Install page as app"</b><br><br>
-                        ✅ Aplikasi akan muncul di desktop Anda!
-                    </div>
-                `,
-                confirmButtonColor: '#22c55e',
-                confirmButtonText: 'Mengerti'
-            });
-        }
-    }
+
+  const apkUrl = '/downloads/Travel%20Lombok%20Airport.apk';
+  const apkName = 'Travel Lombok Airport.apk';
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isIOS) {
+    Swal.fire({
+      icon: 'info',
+      title: '📲 Cara Install di iPhone/iPad',
+      html: `
+        <div style="text-align:left; font-size: 0.9rem; line-height: 1.8;">
+          <b>Langkah-langkah install:</b><br>
+          1. Ketuk tombol <b>Share</b> (kotak dengan panah ↑) di bawah layar<br>
+          2. Gulir ke bawah, pilih <b>"Add to Home Screen"</b><br>
+          3. Ketuk <b>"Add"</b> di pojok kanan atas<br><br>
+          ✅ Aplikasi Travel Lombok Airport akan muncul di layar utama Anda!
+        </div>
+      `,
+      confirmButtonColor: '#0B5D4B',
+      confirmButtonText: 'Mengerti'
+    });
+    return;
   }
+
+  Swal.fire({
+    title: 'Unduh Aplikasi Travel Lombok Airport',
+    html: `
+      <div style="text-align:left; font-size:0.9rem; line-height:1.65; color:#52606D;">
+        <p style="margin:0 0 14px;">Nikmati akses lebih cepat untuk pesan antar-jemput Bandara BIL, rental armada, dan paket wisata langsung dari HP Android Anda.</p>
+        <a href="${apkUrl}" download="${apkName}" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:13px 16px; border-radius:12px; background:#0B5D4B; color:#FFFFFF; font-weight:700; font-size:0.94rem; text-decoration:none; box-shadow:0 6px 18px rgba(11,93,75,0.25); margin-bottom:10px;">
+          <i class="fa-brands fa-android" style="font-size:1.2rem;"></i>
+          Download Travel Lombok Airport.apk (14.7 MB)
+        </a>
+        ${deferredPrompt ? `
+        <button type="button" id="pwa-direct-install-btn" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:11px 16px; border-radius:12px; background:#F7F4EE; color:#131D24; border:1px solid #E6E0D4; font-weight:600; font-size:0.86rem; cursor:pointer;">
+          <i class="fa-solid fa-mobile-screen"></i> Install Versi Web App (PWA)
+        </button>` : ''}
+        <p style="margin:12px 0 0; font-size:0.78rem; color:#64748B;">
+          Tips Android: Setelah selesai mengunduh <b>Travel Lombok Airport.apk</b>, buka file tersebut dan izinkan instalasi aplikasi.
+        </p>
+      </div>
+    `,
+    showConfirmButton: false,
+    showCloseButton: true,
+    didOpen: () => {
+      const pwaBtn = document.getElementById('pwa-direct-install-btn');
+      if (pwaBtn && deferredPrompt) {
+        pwaBtn.addEventListener('click', async () => {
+          Swal.close();
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        });
+      }
+    }
+  });
 };
 
 // Register Service Worker
