@@ -2083,7 +2083,7 @@ window.openTourModal = (id, carMode = null) => {
                                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 18px rgba(2, 132, 199, 0.38)';"
                                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 14px rgba(2, 132, 199, 0.28)';">
                                 <i class="fa-solid fa-calendar-check" style="font-size: 1.15rem; flex-shrink: 0;"></i>
-                                <span>Booking via Web</span>
+                                <span>${window.detectWebViewAppMode() ? 'Booking via Apps' : 'Booking via Web'}</span>
                             </button>
                         </div>
                     </div>
@@ -7915,8 +7915,8 @@ function renderAiraMiniCards(items) {
                         <button type="button" onclick="${isCar ? `window.openTourModal('${item.id}')` : `window.openCheckoutModal('${safeTitle}', ${item.price}, 'wa')`}" class="aira-card-btn-wa" title="Pesan via WhatsApp">
                             <i class="fa-brands fa-whatsapp"></i> via WA
                         </button>
-                        <button type="button" onclick="${isCar ? `window.openTourModal('${item.id}')` : `window.openCheckoutModal('${safeTitle}', ${item.price}, 'web')`}" class="aira-card-btn-web" title="Pesan Form via Website Langsung">
-                            <i class="fa-solid fa-desktop"></i> via Web
+                        <button type="button" onclick="${isCar ? `window.openTourModal('${item.id}')` : `window.openCheckoutModal('${safeTitle}', ${item.price}, 'web')`}" class="aira-card-btn-web" title="${window.detectWebViewAppMode() ? 'Pesan Form via Apps Langsung' : 'Pesan Form via Website Langsung'}">
+                            <i class="fa-solid ${window.detectWebViewAppMode() ? 'fa-mobile-screen-button' : 'fa-desktop'}"></i> ${window.detectWebViewAppMode() ? 'via Apps' : 'via Web'}
                         </button>
                     </div>
                 </div>
@@ -8108,7 +8108,7 @@ function renderAiraWaLeadCard(markdown, recommendedItems) {
             <button type="button" onclick="window.orderViaWebFromAira(this, '${encodedText}')" class="aira-web-lead-action-btn" title="Buka Form Booking Online Resmi via Web">
                 <span class="aira-wa-lead-btn-icon" style="color: #0284c7;"><i class="fa-solid fa-desktop"></i></span>
                 <div class="aira-wa-lead-btn-content">
-                    <span class="aira-wa-lead-btn-title" style="color: #0369a1; font-size: 0.9rem; font-weight: 800;">🌐 Form Booking via Web</span>
+                    <span class="aira-wa-lead-btn-title" style="color: #0369a1; font-size: 0.9rem; font-weight: 800;">${window.detectWebViewAppMode() ? '📱 Form Booking via Apps' : '🌐 Form Booking via Web'}</span>
                     <span class="aira-wa-lead-btn-desc" style="color: #64748b; font-size: 0.72rem;">Buka formulir pemesanan resmi langsung di website</span>
                 </div>
                 <i class="fa-solid fa-chevron-right aira-wa-lead-arrow" style="color: #0284c7;"></i>
@@ -10398,6 +10398,25 @@ window.initWebViewIosShell = () => {
         `;
         document.body.appendChild(sheet);
     }
+
+    // 4. Ubah label statis "via Web" / "via Website" menjadi "via Apps" di Mode WebView
+    document.querySelectorAll('button, a, span').forEach((el) => {
+        if (el.children.length === 0 || (el.children.length === 1 && el.children[0].tagName === 'I')) {
+            const txt = el.textContent || '';
+            if (/\bvia\s+web(site)?\b/i.test(txt)) {
+                el.childNodes.forEach((node) => {
+                    if (node.nodeType === Node.TEXT_NODE && /\bvia\s+web(site)?\b/i.test(node.nodeValue)) {
+                        node.nodeValue = node.nodeValue.replace(/\bvia\s+website\b/gi, 'via Apps').replace(/\bvia\s+web\b/gi, 'via Apps');
+                    }
+                });
+                const icon = el.querySelector('i.fa-desktop');
+                if (icon) {
+                    icon.classList.remove('fa-desktop');
+                    icon.classList.add('fa-mobile-screen-button');
+                }
+            }
+        }
+    });
 };
 
 window.showWebViewSplash = () => {
