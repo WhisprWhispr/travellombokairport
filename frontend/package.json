@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "node generate-sitemap.js && vite build && node obfuscate-dist.js",
+    "build": "node sync-apk.js && node generate-sitemap.js && vite build && node obfuscate-dist.js",
     "preview": "vite preview"
   },
   "devDependencies": {
