@@ -109,7 +109,9 @@ window.detectWebViewAppMode = () => {
 
 if (window.detectWebViewAppMode()) {
     document.documentElement.classList.add('is-webview-app');
-    if (document.body) document.body.classList.add('is-webview-app');
+    if (document.body) {
+        document.body.classList.add('is-webview-app');
+    }
 }
 
 // ====== MAINTENANCE MODE CHECK + EVENT MODE FETCH ======
@@ -10187,6 +10189,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof window.initWebViewIosShell === 'function') {
         window.initWebViewIosShell();
     }
+    if (window.detectWebViewAppMode() && typeof window.showWebViewSplash === 'function') {
+        window.showWebViewSplash();
+    }
 
     // Inisialisasi Fitur Auto-Refresh Persis Seperti Proyek bapas_medan_node
     initBapasAutoRefreshModule();
@@ -10328,15 +10333,12 @@ window.initWebViewIosShell = () => {
         `;
         document.body.appendChild(sheet);
     }
-
-    // 4. Tampilkan Ucapan Selamat Datang Eksklusif WebView (1x per sesi aplikasi)
-    if (typeof window.showWebViewWelcomeModal === 'function') {
-        window.showWebViewWelcomeModal();
-    }
 };
 
-window.showWebViewWelcomeModal = () => {
-    if (sessionStorage.getItem('tl_webview_welcome_shown')) return;
+window.showWebViewSplash = () => {
+    const params = new URLSearchParams(window.location.search);
+    const isExplicitPreview = params.get('app') === '1' || params.get('webview') === '1';
+    if (!isExplicitPreview && sessionStorage.getItem('tl_webview_welcome_shown')) return;
     sessionStorage.setItem('tl_webview_welcome_shown', '1');
 
     if (document.getElementById('ios-webview-welcome')) return;
@@ -10348,55 +10350,59 @@ window.showWebViewWelcomeModal = () => {
     else if (hour >= 15 && hour < 18) greetingTime = 'Selamat Sore';
     else greetingTime = 'Selamat Malam';
 
-    const overlay = document.createElement('div');
-    overlay.id = 'ios-webview-welcome';
-    overlay.className = 'ios-welcome-overlay';
-    overlay.onclick = (e) => {
-        if (e.target === overlay) window.closeWebViewWelcomeModal();
-    };
+    const splash = document.createElement('div');
+    splash.id = 'ios-webview-welcome';
+    splash.className = 'ios-splash-screen active';
 
-    overlay.innerHTML = `
-        <div class="ios-welcome-card" role="dialog" aria-modal="true" aria-labelledby="ios-welcome-title">
-            <button type="button" class="ios-welcome-close" onclick="window.closeWebViewWelcomeModal()" aria-label="Tutup">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div class="ios-welcome-hero">
-                <div class="ios-welcome-logo-badge">
+    splash.innerHTML = `
+        <div class="ios-splash-inner">
+            <div class="ios-splash-brand">
+                <div class="ios-splash-logo-wrap">
                     <img src="/logo.png" alt="Travel Lombok Airport">
                 </div>
-                <div class="ios-welcome-eyebrow">${greetingTime}</div>
-                <h2 id="ios-welcome-title">Travel Lombok Airport</h2>
-            </div>
-            <div class="ios-welcome-body">
-                <p class="ios-welcome-desc">
-                    Nikmati layanan antar-jemput Bandara Internasional Lombok (BIL), sewa kendaraan terawat, dan paket wisata privat langsung dari aplikasi.
+                <div class="ios-splash-eyebrow">${greetingTime}</div>
+                <h1 class="ios-splash-title">Travel Lombok Airport</h1>
+                <p class="ios-splash-subtitle">
+                    Transportasi Bandara BIL, Rental Armada &amp; Paket Wisata Privat Lombok
                 </p>
-                <div class="ios-welcome-chips">
-                    <span><i class="fa-solid fa-plane-arrival"></i> 24 Jam BIL</span>
-                    <span><i class="fa-solid fa-shield-halved"></i> Driver Berlisensi</span>
-                    <span><i class="fa-solid fa-tag"></i> Harga Transparan</span>
+            </div>
+
+            <div class="ios-splash-highlights">
+                <span><i class="fa-solid fa-plane-arrival"></i> 24 Jam BIL</span>
+                <span><i class="fa-solid fa-shield-halved"></i> Driver Berlisensi</span>
+                <span><i class="fa-solid fa-tag"></i> Harga Transparan</span>
+            </div>
+
+            <div class="ios-splash-footer">
+                <div class="ios-splash-progress">
+                    <div class="ios-splash-progress-bar"></div>
                 </div>
-                <div class="ios-welcome-actions">
-                    <button type="button" class="ios-welcome-btn-primary" onclick="window.closeWebViewWelcomeModal()">
-                        Mulai Jelajahi <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                    <button type="button" class="ios-welcome-btn-secondary" onclick="window.closeWebViewWelcomeModal(); const el = document.getElementById('packages') || document.querySelector('.booking-card'); if (el) { el.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href = '/#packages'; }">
-                        Lihat Paket &amp; Armada
-                    </button>
-                </div>
+                <p class="ios-splash-status">Menyiapkan aplikasi...</p>
+                <button type="button" class="ios-splash-skip" onclick="window.closeWebViewSplash()">
+                    Masuk Sekarang <i class="fa-solid fa-arrow-right"></i>
+                </button>
             </div>
         </div>
     `;
 
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add('active'));
+    document.body.appendChild(splash);
+
+    // Otomatis tutup halus setelah animasi splash selesai (2.4 detik)
+    window._webviewSplashTimer = setTimeout(() => {
+        window.closeWebViewSplash();
+    }, 2400);
 };
 
-window.closeWebViewWelcomeModal = () => {
-    const overlay = document.getElementById('ios-webview-welcome');
-    if (!overlay) return;
-    overlay.classList.remove('active');
-    setTimeout(() => overlay.remove(), 260);
+window.closeWebViewSplash = () => {
+    if (window._webviewSplashTimer) {
+        clearTimeout(window._webviewSplashTimer);
+        window._webviewSplashTimer = null;
+    }
+    const splash = document.getElementById('ios-webview-welcome');
+    if (!splash) return;
+    splash.classList.remove('active');
+    splash.classList.add('closing');
+    setTimeout(() => splash.remove(), 350);
 };
 
 window.openIosMoreSheet = () => {
