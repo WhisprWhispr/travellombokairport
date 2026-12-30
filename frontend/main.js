@@ -848,7 +848,7 @@ const DEFAULT_ITEMS_FALLBACK = [
     { id: "yPiSiYL5WawMkbZ7zUtw", title: "Paket C Private Honeymoon Lombok 3H 2M", category: "honeymoon", price: 2600000, imageUrl: "https://res.cloudinary.com/mvhjuh83/image/upload/v1787939859/ilvig5w6gimlkpqirqeg.jpg" },
     { id: "CPme14FRrFmi1hmjkTSr", title: "Paket B Private Honeymoon Lombok 3H 2M", category: "honeymoon", price: 3100000, imageUrl: "https://res.cloudinary.com/mvhjuh83/image/upload/v1791630120/qjawxa9umiqrs9bijhjt.jpg" }
 ];
-let globalItems = [...DEFAULT_ITEMS_FALLBACK];
+let globalItems = [];
 window.globalItems = globalItems;
 
 
@@ -1155,38 +1155,19 @@ window.getItemCategoryMeta = (itemOrName, optCategory = '') => {
 
 // Fetch items from backend
 const fetchItems = async (category = null) => {
-    const cacheKey = category ? `tl_cached_items_${category}` : 'tl_cached_items_all';
-    for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-            let url = `${API_URL}/items?_t=${Date.now()}`;
-            if (category) {
-                url += `&category=${encodeURIComponent(category)}`;
-            }
-            const response = await fetch(url, { cache: 'no-store' });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
-                try {
-                    localStorage.setItem(cacheKey, JSON.stringify(data));
-                } catch (_) {}
-                return data;
-            }
-            return Array.isArray(data) ? data : [];
-        } catch (error) {
-            console.error(`Error fetching items (attempt ${attempt + 1}):`, error);
-            if (attempt === 0) {
-                await new Promise(r => setTimeout(r, 500));
-            }
-        }
-    }
     try {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        let url = `${API_URL}/items?_t=${Date.now()}`;
+        if (category) {
+            url += `&category=${encodeURIComponent(category)}`;
         }
-    } catch (_) {}
-    return [];
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error('Error fetching items:', error);
+        return [];
+    }
 };
 
 // Parse newlines to array
@@ -3443,13 +3424,10 @@ const init = async () => {
     const servicesContainer = document.getElementById('services-container');
     const fleetContainer = document.getElementById('fleet-container');
 
-    // Fetch all data
+    // Fetch all data strictly from Firebase database
     globalItems = await fetchItems();
     const validFetched = (globalItems && Array.isArray(globalItems)) ? globalItems.filter(i => Number(i.price || 0) > 0 && !i.isParent) : [];
-    window.globalItems = validFetched.length > 0 ? validFetched : DEFAULT_ITEMS_FALLBACK;
-    if (!Array.isArray(globalItems) || globalItems.length === 0) {
-        globalItems = window.globalItems;
-    }
+    window.globalItems = validFetched;
     // Re-render chat history if chat was initialized before fetch completed
     if (document.getElementById('chat-messages') && typeof chatHistory !== 'undefined' && chatHistory.length > 0) {
         window.renderChatHistory();
@@ -7738,9 +7716,7 @@ window.handleChatKeyPress = (event) => {
 // --- AIRA INTERACTIVE PRODUCT & TOUR CARDS ---
 function detectRecommendedItems(markdown) {
     if (!markdown) return [];
-    const rawPool = (window.globalItems && window.globalItems.length > 0) 
-        ? window.globalItems 
-        : (typeof DEFAULT_ITEMS_FALLBACK !== 'undefined' ? DEFAULT_ITEMS_FALLBACK : []);
+    const rawPool = Array.isArray(window.globalItems) ? window.globalItems : [];
     if (!rawPool || rawPool.length === 0) return [];
     
     // Filter KETAT: Abaikan SEMUA item yang harganya 0, kosong, folder induk (parent), atau pricelist transfer bandara
