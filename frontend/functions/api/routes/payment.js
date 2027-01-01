@@ -323,20 +323,27 @@ paymentRoutes.post('/webhook', async (c) => {
         const BORDERPAY_WEBHOOK_TOKEN = c.env?.BORDERPAY_WEBHOOK_TOKEN || '';
         const incomingToken = c.req.header('x-borderpay-token');
 
-        // Verifikasi token (jika token sudah dikonfigurasi)
+        // 1. Verifikasi pengirim (x-borderpay-token)
         if (BORDERPAY_WEBHOOK_TOKEN && (!incomingToken || incomingToken !== BORDERPAY_WEBHOOK_TOKEN)) {
             console.error('Invalid Borderpay webhook token');
             return c.json({ error: 'Unauthorized' }, 401);
         }
 
-        // Sesuai docs: event ada di body.event, data ada di body.data
-        const event = body.event || '';
+        // 2. Pisahkan mode test & live — abaikan event test di produksi
+        const webhookMode = (c.req.header('x-borderpay-mode') || body.mode || '').toLowerCase();
+        if (webhookMode === 'test' && c.env?.ALLOW_TEST_WEBHOOK !== 'true') {
+            console.warn('Ignored Borderpay test-mode webhook in production');
+            return c.json({ received: true, ignored: true, reason: 'test_mode' });
+        }
+
+        // 3. Pastikan event & data.status === "paid"
+        const event = (c.req.header('x-borderpay-event') || body.event || '').toLowerCase();
         const paymentData = body.data || {};
         const transactionId = paymentData.reference_id || paymentData.order_id;
         const status = (paymentData.status || '').toLowerCase();
-        const isPaid = event === 'payment.paid' || status === 'paid';
+        const isPaid = status === 'paid' && (!event || event === 'payment.paid');
 
-        console.log(`Webhook: event=${event}, ref=${transactionId}, status=${status}`);
+        console.log(`Webhook: mode=${webhookMode || 'live'}, event=${event}, ref=${transactionId}, status=${status}`);
 
         if (isPaid && transactionId) {
             const db = getDb(c);
@@ -351,18 +358,26 @@ paymentRoutes.post('/webhook', async (c) => {
                 status: 'confirmed',
                 paidAt: paymentData.paid_at || new Date().toISOString(),
                 paymentMethod: paymentData.method || 'unknown',
+                paymentFee: Number(paymentData.fee || 0),
+                merchantReceives: Number(paymentData.merchant_receives || 0),
                 webhookData: body
             };
 
-            // Update bookings
+            // Update bookings (dengan cek idempoten sebelum menulis ulang)
             const bookingSnap = await db.collection('bookings')
                 .where('transactionId', 'in', txIdsToSearch)
                 .limit(1).get();
             if (!bookingSnap.empty) {
                 const oldData = bookingSnap.docs[0].data();
 
+                // 4. Idempoten: jika sudah diproses lunas sebelumnya, abaikan duplikat
+                if (oldData.paymentStatus === 'Lunas' || oldData.status === 'confirmed' || oldData.status === 'PAID') {
+                    console.log(`ℹ️ Webhook duplikat diabaikan (sudah lunas): ${transactionId}`);
+                    return c.json({ received: true, alreadyProcessed: true });
+                }
+
                 // Kurangi kuota promo jika pesanan menggunakan kupon dan baru lunas sekarang
-                if (oldData.promoCode && !oldData.promoQuotaDeducted && oldData.status !== 'confirmed' && oldData.status !== 'PAID') {
+                if (oldData.promoCode && !oldData.promoQuotaDeducted) {
                     try {
                         const promoSnap = await db.collection('promos').where('code', '==', oldData.promoCode.toUpperCase()).get();
                         if (!promoSnap.empty) {
