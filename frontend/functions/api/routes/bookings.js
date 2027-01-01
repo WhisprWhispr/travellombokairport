@@ -557,7 +557,7 @@ bookingsRoutes.get('/check/:transactionId', async (c) => {
 // Helper: update persistent balance when booking status changes
 async function updateBalanceOnStatusChange(db, bookingData, oldStatus, newStatus) {
     try {
-        const paidStatuses = ['PAID', 'COMPLETED'];
+        const paidStatuses = ['PAID', 'COMPLETED', 'confirmed'];
         const wasRevenue = paidStatuses.includes(oldStatus);
         const isRevenue = paidStatuses.includes(newStatus);
         if (wasRevenue === isRevenue) return; // no change needed

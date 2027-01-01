@@ -399,6 +399,30 @@ paymentRoutes.post('/webhook', async (c) => {
 
                 await bookingSnap.docs[0].ref.update(updatePayload);
                 console.log(`✅ Booking Lunas: ${transactionId}`);
+
+                // Update saldo panel admin (settings/balance) jika sebelumnya belum lunas
+                if (oldData.status !== 'confirmed' && oldData.status !== 'PAID' && oldData.status !== 'COMPLETED' && oldData.paymentStatus !== 'Lunas') {
+                    try {
+                        const amountToAdd = Number(oldData.price) || Number(oldData.totalPrice) || Number(oldData.itemPrice) || Number(paymentData.merchant_receives) || Number(paymentData.amount) || 0;
+                        if (amountToAdd > 0) {
+                            const isDp = oldData.isDp === true || oldData.isDp === 'true';
+                            const balanceRef = db.collection('settings').doc('balance');
+                            await db.runTransaction(async (t) => {
+                                const bDoc = await t.get(balanceRef);
+                                const currentTotal = bDoc.exists ? (bDoc.data().totalRevenue || 0) : 0;
+                                const currentDp = bDoc.exists ? (bDoc.data().totalDpRevenue || 0) : 0;
+                                if (isDp) {
+                                    t.set(balanceRef, { totalDpRevenue: currentDp + amountToAdd }, { merge: true });
+                                } else {
+                                    t.set(balanceRef, { totalRevenue: currentTotal + amountToAdd }, { merge: true });
+                                }
+                            });
+                            console.log(`💰 Saldo admin bertambah +${amountToAdd} (${isDp ? 'DP' : 'Full'}) untuk ${transactionId}`);
+                        }
+                    } catch (balErr) {
+                        console.error('Gagal update saldo di webhook BorderPay:', balErr);
+                    }
+                }
                 
                 // --- Kirim Email ---
                 if (oldData.status !== 'confirmed' && oldData.status !== 'PAID') {
