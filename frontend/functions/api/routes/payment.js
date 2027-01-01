@@ -401,9 +401,11 @@ paymentRoutes.post('/webhook', async (c) => {
                 console.log(`✅ Booking Lunas: ${transactionId}`);
                 
                 // --- Kirim Email ---
-                if (oldData.status !== 'confirmed' && oldData.status !== 'PAID' && oldData.customerEmail) {
+                if (oldData.status !== 'confirmed' && oldData.status !== 'PAID') {
                     const resendApiKey = c.env.RESEND_API_KEY;
                     if (resendApiKey) {
+                        const adminEmails = ['lombokindah829@gmail.com', 'ridhosandhika18022022@gmail.com'];
+                        const hasCustomerEmail = Boolean(oldData.customerEmail && String(oldData.customerEmail).trim());
                         const emailHtml = `
                         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                             <div style="background: #ffffff; padding: 22px 25px 16px; text-align: center;">
@@ -468,8 +470,8 @@ paymentRoutes.post('/webhook', async (c) => {
                                 },
                                 body: JSON.stringify({
                                     from: 'Travel Lombok Airport <noreply@travellombokairport.com>',
-                                    to: oldData.customerEmail,
-                                    bcc: ['lombokindah892@gmail.com', 'ridhosandhika78@gmail.com'],
+                                    to: hasCustomerEmail ? oldData.customerEmail : adminEmails,
+                                    ...(hasCustomerEmail ? { bcc: adminEmails } : {}),
                                     subject: `[LUNAS] E-Ticket: ${oldData.itemName || 'Layanan Travel'}`,
                                     html: emailHtml
                                 })

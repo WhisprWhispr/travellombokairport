@@ -659,10 +659,12 @@ bookingsRoutes.put('/by-txid/:transactionId/status', async (c) => {
         await updatePromoUsageOnStatusChange(db, docId, oldData, oldStatus, status);
         await db.collection('bookings').doc(docId).update({ status });
         
-        // --- Kirim Email jika status berubah jadi PAID ---
-        if (status === 'PAID' && oldData.status !== 'PAID' && oldData.customerEmail) {
+        // --- Kirim Email jika status berubah jadi PAID / LUNAS ---
+        if ((status === 'PAID' || status === 'confirmed') && oldData.status !== 'PAID' && oldData.status !== 'confirmed') {
             const resendApiKey = c.env.RESEND_API_KEY;
             if (resendApiKey) {
+                const adminEmails = ['lombokindah829@gmail.com', 'ridhosandhika18022022@gmail.com'];
+                const hasCustomerEmail = Boolean(oldData.customerEmail && String(oldData.customerEmail).trim());
                 const emailHtml = `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                     <div style="background: #ffffff; padding: 22px 25px 16px; text-align: center;">
@@ -727,8 +729,8 @@ bookingsRoutes.put('/by-txid/:transactionId/status', async (c) => {
                         },
                         body: JSON.stringify({
                             from: 'Travel Lombok Airport <noreply@travellombokairport.com>',
-                            to: oldData.customerEmail,
-                            bcc: ['lombokindah892@gmail.com', 'ridhosandhika78@gmail.com'],
+                            to: hasCustomerEmail ? oldData.customerEmail : adminEmails,
+                            ...(hasCustomerEmail ? { bcc: adminEmails } : {}),
                             subject: `[LUNAS] E-Ticket: ${oldData.itemName || 'Layanan Travel'}`,
                             html: emailHtml
                         })
@@ -857,152 +859,154 @@ bookingsRoutes.put('/:id/complete', async (c) => {
     }
 });
 
-// GET cron job for sending H-1 email reminders via Resend (Public/Protected by Secret/Scheduled)
+// GET cron job for sending H-3 and H-1 email reminders via Resend (Public/Protected by Secret/Scheduled)
 bookingsRoutes.get('/cron/reminders', async (c) => {
     try {
         const db = getDb(c);
-        
+        const adminEmails = ['lombokindah829@gmail.com', 'ridhosandhika18022022@gmail.com'];
+
         // Cek API Key Resend
         const resendApiKey = c.env.RESEND_API_KEY;
         if (!resendApiKey) {
             return c.json({ error: 'RESEND_API_KEY is missing' }, 500);
         }
 
-        // Dapatkan tanggal besok (H-1) dalam format YYYY-MM-DD
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        const yyyy = tomorrow.getFullYear();
-        const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
-        const dd = String(tomorrow.getDate()).padStart(2, '0');
-        const targetDate = `${yyyy}-${mm}-${dd}`;
-        
-        // Ambil data bookings yang PAID dan startDate == targetDate
-        const bkgSnap = await db.collection('bookings')
-            .where('status', '==', 'PAID')
-            .where('startDate', '==', targetDate)
-            .get();
-            
-        // Ambil data orders yang PAID dan (travelDate == targetDate ATAU startDate == targetDate)
-        const ordSnap1 = await db.collection('orders')
-            .where('status', '==', 'PAID')
-            .where('travelDate', '==', targetDate)
-            .get();
-            
-        const ordSnap2 = await db.collection('orders')
-            .where('status', '==', 'PAID')
-            .where('startDate', '==', targetDate)
-            .get();
+        // Hitung tanggal lokal Lombok (WITA / UTC+8) untuk H-3 dan H-1
+        const formatWitaDate = (offsetDays) => {
+            const d = new Date(Date.now() + 8 * 3600 * 1000 + offsetDays * 86400 * 1000);
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        };
 
-        const targets = [];
-        
-        bkgSnap.forEach(doc => {
-            const data = doc.data();
-            if (data.customerEmail && !data.reminderSent) {
-                targets.push({ id: doc.id, collection: 'bookings', ...data });
-            }
-        });
-        
-        ordSnap1.forEach(doc => {
-            const data = doc.data();
-            if (data.customerEmail && !data.reminderSent) {
-                targets.push({ id: doc.id, collection: 'orders', ...data });
-            }
-        });
-        
-        ordSnap2.forEach(doc => {
-            const data = doc.data();
-            // hindari duplikat
-            if (data.customerEmail && !data.reminderSent && !targets.find(t => t.id === doc.id)) {
-                targets.push({ id: doc.id, collection: 'orders', ...data });
-            }
-        });
+        const reminderWindows = [
+            { daysBefore: 3, targetDate: formatWitaDate(3), sentFlag: 'reminderH3Sent', label: 'H-3', headline: 'Pengingat Perjalanan 3 Hari Lagi', leadTimeText: '<strong>3 HARI LAGI</strong>' },
+            { daysBefore: 1, targetDate: formatWitaDate(1), sentFlag: 'reminderSent', label: 'H-1', headline: 'Pengingat Perjalanan Besok', leadTimeText: '<strong>BESOK</strong>' }
+        ];
 
-        const results = { sent: 0, failed: 0, errors: [] };
+        const results = { sent: 0, failed: 0, h3Sent: 0, h1Sent: 0, errors: [] };
 
-        for (const t of targets) {
-            const emailHtml = `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-                <div style="background: #ffffff; padding: 22px 25px 16px; text-align: center;">
-                    <a href="https://travellombokairport.com" target="_blank" style="text-decoration: none;">
-                        <img src="https://travellombokairport.com/logo-email.png" alt="Travel Lombok Airport" width="200" style="display: block; margin: 0 auto; width: 200px; max-width: 70%; height: auto; border: 0;">
-                    </a>
-                </div>
-                <div style="background-color: #ea580c; background: linear-gradient(135deg, #f59e0b, #ea580c); padding: 22px 25px; text-align: center; color: white;">
-                    <h2 style="margin: 0; font-size: 22px; letter-spacing: 0.5px;">Pengingat Perjalanan Besok</h2>
-                    <p style="margin: 5px 0 0; opacity: 0.9; font-size: 14px;">H-1 &bull; Travel Lombok Airport</p>
-                </div>
-                <div style="padding: 30px;">
-                    <p>Halo <strong>${t.customerName || 'Pelanggan'}</strong>,</p>
-                    <p>Kami ingin mengingatkan Anda bahwa jadwal perjalanan Anda bersama Travel Lombok Airport akan berlangsung <strong>BESOK (${targetDate})</strong>.</p>
-                    
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin: 20px 0;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 10px 0; color: #64748b; width: 40%;">ID Booking</td>
-                                <td style="padding: 10px 0; font-weight: bold;">${t.transactionId || t.id}</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 10px 0; color: #64748b;">Layanan</td>
-                                <td style="padding: 10px 0; font-weight: bold;">${t.itemName || t.packageName || t.serviceName || '-'}</td>
-                            </tr>
-                            ${t.details && t.details.vehicle ? `
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 10px 0; color: #64748b;">Mobil/Kendaraan</td>
-                                <td style="padding: 10px 0; font-weight: bold;">${t.details.vehicle}</td>
-                            </tr>` : ''}
-                            <tr>
-                                <td style="padding: 10px 0; color: #64748b;">Tanggal Penjemputan</td>
-                                <td style="padding: 10px 0; font-weight: bold;">${targetDate}</td>
-                            </tr>
-                        </table>
-                    </div>
-                    
-                    <p style="font-size: 14px; color: #334155;">Pastikan Anda sudah menyiapkan segala keperluan. Tim kami atau supir akan menghubungi Anda melalui WhatsApp untuk koordinasi titik jemput dan waktu penjemputan.</p>
-                    
-                    <p style="font-size: 14px; color: #64748b; margin-top: 20px;">Jika ada perubahan atau pertanyaan mendesak, silakan hubungi kami via WhatsApp di +62 896-7696-3255.</p>
-                    <p style="font-size: 14px; color: #64748b; margin-top: 30px;">Sampai jumpa besok!<br><strong>Tim Travel Lombok Airport</strong></p>
-                </div>
-                <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 30px; text-align: center;">
-                    <p style="margin: 0 0 10px; font-size: 12px; color: #b91c1c; font-weight: bold; letter-spacing: 0.5px;">EMAIL OTOMATIS &mdash; MOHON TIDAK MEMBALAS</p>
-                    <p style="margin: 0 0 10px; font-size: 12px; color: #64748b; line-height: 1.6;">Email ini dibuat dan dikirim secara otomatis oleh sistem Travel Lombok Airport. Alamat email ini tidak dipantau, sehingga setiap balasan yang dikirim ke alamat ini <strong>tidak akan diterima maupun diproses</strong>.</p>
-                    <p style="margin: 0 0 10px; font-size: 12px; color: #64748b; line-height: 1.6;">Untuk pertanyaan, perubahan jadwal, atau bantuan, silakan hubungi Customer Service resmi kami melalui WhatsApp <a href="https://wa.me/6289676963255" target="_blank" style="color: #16a34a; font-weight: bold; text-decoration: none;">+62 896-7696-3255</a>.</p>
-                    <p style="margin: 0; font-size: 12px; color: #64748b; line-height: 1.6;">Demi keamanan Anda, kami <strong>tidak pernah</strong> meminta kata sandi, kode OTP, maupun transfer ke rekening selain rekening resmi Travel Lombok Airport.</p>
-                    <p style="margin: 15px 0 0; font-size: 11px; color: #94a3b8;">&copy; ${new Date().getFullYear()} Travel Lombok Airport &bull; <a href="https://travellombokairport.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">travellombokairport.com</a></p>
-                </div>
-            </div>
-            `;
+        for (const win of reminderWindows) {
+            const [bkgPaid, bkgConfirmed, ordPaid1, ordPaid2, ordConf1, ordConf2] = await Promise.all([
+                db.collection('bookings').where('status', '==', 'PAID').where('startDate', '==', win.targetDate).get(),
+                db.collection('bookings').where('status', '==', 'confirmed').where('startDate', '==', win.targetDate).get(),
+                db.collection('orders').where('status', '==', 'PAID').where('travelDate', '==', win.targetDate).get(),
+                db.collection('orders').where('status', '==', 'PAID').where('startDate', '==', win.targetDate).get(),
+                db.collection('orders').where('status', '==', 'confirmed').where('travelDate', '==', win.targetDate).get(),
+                db.collection('orders').where('status', '==', 'confirmed').where('startDate', '==', win.targetDate).get()
+            ]);
 
-            try {
-                const res = await fetch('https://api.resend.com/emails', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${resendApiKey}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        from: 'Travel Lombok Airport <noreply@travellombokairport.com>',
-                        to: t.customerEmail,
-                        subject: `[PENGINGAT H-1] Perjalanan Besok: ${t.itemName || t.packageName || 'Layanan Travel'}`,
-                        html: emailHtml
-                    })
+            const targets = [];
+            const seenIds = new Set();
+            const addDocs = (snap, collection) => {
+                snap.forEach(doc => {
+                    if (seenIds.has(doc.id)) return;
+                    const data = doc.data();
+                    if (!data[win.sentFlag]) {
+                        seenIds.add(doc.id);
+                        targets.push({ id: doc.id, collection, ...data });
+                    }
                 });
+            };
 
-                if (res.ok) {
-                    results.sent++;
-                    // Update field reminderSent agar tidak dikirim berulang
-                    await db.collection(t.collection).doc(t.id).update({ reminderSent: true });
-                } else {
-                    const text = await res.text();
+            addDocs(bkgPaid, 'bookings');
+            addDocs(bkgConfirmed, 'bookings');
+            addDocs(ordPaid1, 'orders');
+            addDocs(ordPaid2, 'orders');
+            addDocs(ordConf1, 'orders');
+            addDocs(ordConf2, 'orders');
+
+            for (const t of targets) {
+                const hasCustomerEmail = Boolean(t.customerEmail && String(t.customerEmail).trim());
+                const emailHtml = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                    <div style="background: #ffffff; padding: 22px 25px 16px; text-align: center;">
+                        <a href="https://travellombokairport.com" target="_blank" style="text-decoration: none;">
+                            <img src="https://travellombokairport.com/logo-email.png" alt="Travel Lombok Airport" width="200" style="display: block; margin: 0 auto; width: 200px; max-width: 70%; height: auto; border: 0;">
+                        </a>
+                    </div>
+                    <div style="background-color: #ea580c; background: linear-gradient(135deg, #f59e0b, #ea580c); padding: 22px 25px; text-align: center; color: white;">
+                        <h2 style="margin: 0; font-size: 22px; letter-spacing: 0.5px;">${win.headline}</h2>
+                        <p style="margin: 5px 0 0; opacity: 0.9; font-size: 14px;">${win.label} &bull; Travel Lombok Airport</p>
+                    </div>
+                    <div style="padding: 30px;">
+                        <p>Halo <strong>${t.customerName || 'Pelanggan'}</strong>,</p>
+                        <p>Kami ingin mengingatkan bahwa jadwal perjalanan Anda bersama Travel Lombok Airport akan berlangsung ${win.leadTimeText} (<strong>${win.targetDate}</strong>).</p>
+                        
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin: 20px 0;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr style="border-bottom: 1px solid #f1f5f9;">
+                                    <td style="padding: 10px 0; color: #64748b; width: 40%;">ID Booking</td>
+                                    <td style="padding: 10px 0; font-weight: bold;">${t.transactionId || t.id}</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #f1f5f9;">
+                                    <td style="padding: 10px 0; color: #64748b;">Nama Pelanggan</td>
+                                    <td style="padding: 10px 0; font-weight: bold;">${t.customerName || '-'} (${t.customerPhone || '-'})</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #f1f5f9;">
+                                    <td style="padding: 10px 0; color: #64748b;">Layanan</td>
+                                    <td style="padding: 10px 0; font-weight: bold;">${t.itemName || t.packageName || t.serviceName || '-'}</td>
+                                </tr>
+                                ${t.details && t.details.vehicle ? `
+                                <tr style="border-bottom: 1px solid #f1f5f9;">
+                                    <td style="padding: 10px 0; color: #64748b;">Mobil/Kendaraan</td>
+                                    <td style="padding: 10px 0; font-weight: bold;">${t.details.vehicle}</td>
+                                </tr>` : ''}
+                                <tr>
+                                    <td style="padding: 10px 0; color: #64748b;">Tanggal Keberangkatan</td>
+                                    <td style="padding: 10px 0; font-weight: bold;">${win.targetDate}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <p style="font-size: 14px; color: #334155;">Pastikan Anda sudah menyiapkan segala keperluan perjalanan. Tim kami atau driver akan menghubungi Anda melalui WhatsApp untuk koordinasi titik jemput dan waktu penjemputan.</p>
+                        
+                        <p style="font-size: 14px; color: #64748b; margin-top: 20px;">Jika ada perubahan atau pertanyaan mendesak, silakan hubungi kami via WhatsApp di +62 896-7696-3255.</p>
+                        <p style="font-size: 14px; color: #64748b; margin-top: 30px;">Salam hangat,<br><strong>Tim Travel Lombok Airport</strong></p>
+                    </div>
+                    <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 30px; text-align: center;">
+                        <p style="margin: 0 0 10px; font-size: 12px; color: #b91c1c; font-weight: bold; letter-spacing: 0.5px;">EMAIL OTOMATIS &mdash; MOHON TIDAK MEMBALAS</p>
+                        <p style="margin: 0 0 10px; font-size: 12px; color: #64748b; line-height: 1.6;">Email ini dibuat dan dikirim secara otomatis oleh sistem Travel Lombok Airport.</p>
+                        <p style="margin: 15px 0 0; font-size: 11px; color: #94a3b8;">&copy; ${new Date().getFullYear()} Travel Lombok Airport &bull; <a href="https://travellombokairport.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">travellombokairport.com</a></p>
+                    </div>
+                </div>
+                `;
+
+                try {
+                    const res = await fetch('https://api.resend.com/emails', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${resendApiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            from: 'Travel Lombok Airport <noreply@travellombokairport.com>',
+                            to: hasCustomerEmail ? t.customerEmail : adminEmails,
+                            ...(hasCustomerEmail ? { bcc: adminEmails } : {}),
+                            subject: `[PENGINGAT ${win.label}] Keberangkatan ${win.targetDate}: ${t.itemName || t.packageName || 'Layanan Travel'}`,
+                            html: emailHtml
+                        })
+                    });
+
+                    if (res.ok) {
+                        results.sent++;
+                        if (win.daysBefore === 3) results.h3Sent++;
+                        else results.h1Sent++;
+                        await db.collection(t.collection).doc(t.id).update({ [win.sentFlag]: true });
+                    } else {
+                        const text = await res.text();
+                        results.failed++;
+                        results.errors.push({ id: t.id, label: win.label, error: text });
+                    }
+                } catch (err) {
                     results.failed++;
-                    results.errors.push({ id: t.id, error: text });
+                    results.errors.push({ id: t.id, label: win.label, error: err.message });
                 }
-            } catch (err) {
-                results.failed++;
-                results.errors.push({ id: t.id, error: err.message });
             }
         }
 
-        return c.json({ message: 'Proses pengingat H-1 selesai dieksekusi', results, targetDate });
+        return c.json({ message: 'Proses pengingat H-3 & H-1 selesai dieksekusi', results, h3Date: reminderWindows[0].targetDate, h1Date: reminderWindows[1].targetDate });
     } catch (error) {
         return c.json({ error: error.message }, 500);
     }
