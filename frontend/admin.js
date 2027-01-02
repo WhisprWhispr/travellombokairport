@@ -2087,26 +2087,30 @@ document.getElementById("stats-form").addEventListener("submit", async (e) => {
 });
 
 // Gallery Logic
+window.adminGalleryCache = [];
+
 window.fetchAdminGallery = async () => {
     try {
         const response = await fetch(`${API_URL}/gallery`);
         const gallery = await response.json();
+        window.adminGalleryCache = Array.isArray(gallery) ? gallery : [];
         const list = document.getElementById("gallery-list");
         list.innerHTML = "";
         
-        if(gallery.length === 0) {
+        if(window.adminGalleryCache.length === 0) {
             list.innerHTML = `<tr><td colspan="4" class="text-center">Belum ada foto galeri.</td></tr>`;
             return;
         }
         
-        gallery.forEach(item => {
+        window.adminGalleryCache.forEach(item => {
             list.innerHTML += `
                 <tr>
                     <td><img src="${item.imageUrl}" alt="${item.title}" style="width: 100px; height: 60px; object-fit: cover; border-radius: 4px;"></td>
                     <td><strong>${item.title}</strong><br><small>${item.description || ''}</small></td>
-                    <td>${item.date}</td>
-                    <td>
-                        <button class="btn btn-sm" style="background: #ef4444; color: white;" onclick="deleteGallery('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+                    <td>${item.date || '-'}</td>
+                    <td style="white-space: nowrap;">
+                        <button class="btn btn-sm" style="background: #0B5D4B; color: white; margin-right: 6px;" onclick="editGallery('${item.id}')" title="Edit Foto Galeri"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button class="btn btn-sm" style="background: #ef4444; color: white;" onclick="deleteGallery('${item.id}')" title="Hapus Foto Galeri"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `;
@@ -2114,6 +2118,62 @@ window.fetchAdminGallery = async () => {
     } catch (e) {
         console.error("Error fetching gallery:", e);
     }
+};
+
+window.editGallery = (id) => {
+    const item = (window.adminGalleryCache || []).find(g => g.id === id);
+    if (!item) return;
+
+    const escapeAttr = (str) => String(str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    Swal.fire({
+        title: 'Edit Foto Galeri',
+        html: `
+            <div style="display: flex; gap: 10px; margin: 1em auto; justify-content: center; width: 100%; max-width: 100%; box-sizing: border-box; align-items: center;">
+              <input id="swal-g-img" class="swal2-input" placeholder="URL Gambar (JPG/PNG)" value="${escapeAttr(item.imageUrl)}" style="margin: 0; flex: 1; width: auto;">
+              <input type="file" id="swal-g-img-upload" accept="image/*" style="display: none;" onchange="uploadImageToServer(this, 'swal-g-img')">
+              <button type="button" class="swal2-confirm swal2-styled" style="margin: 0; background-color: transparent; color: #3b82f6; border: 1px solid #3b82f6; width: auto; padding: 0 15px; height: 3.375em; white-space: nowrap;" onclick="document.getElementById('swal-g-img-upload').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+            </div>
+            <input id="swal-g-title" class="swal2-input" placeholder="Judul (contoh: Trip Gili Trawangan)" value="${escapeAttr(item.title)}">
+            <input id="swal-g-desc" class="swal2-input" placeholder="Deskripsi Singkat (Opsional)" value="${escapeAttr(item.description)}">
+            <input id="swal-g-date" type="date" class="swal2-input" value="${escapeAttr(item.date)}">
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Perubahan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0B5D4B',
+        preConfirm: () => {
+            const imageUrl = document.getElementById('swal-g-img').value.trim();
+            const title = document.getElementById('swal-g-title').value.trim();
+            const description = document.getElementById('swal-g-desc').value.trim();
+            const date = document.getElementById('swal-g-date').value;
+
+            if (!imageUrl || !title || !date) {
+                Swal.showValidationMessage('URL Gambar, Judul, dan Tanggal wajib diisi!');
+                return false;
+            }
+            return { imageUrl, title, description, date };
+        }
+    }).then(async (result) => {
+        if (result.isConfirmed) {
+            try {
+                const res = await fetch(`${API_URL}/gallery/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(result.value)
+                });
+                if (res.ok) {
+                    Swal.fire({ icon: 'success', title: 'Diperbarui!', text: 'Foto galeri berhasil diperbarui.', confirmButtonColor: '#0B5D4B' });
+                    fetchAdminGallery();
+                } else {
+                    throw new Error('Gagal memperbarui galeri');
+                }
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal memperbarui foto galeri.', confirmButtonColor: '#0B5D4B' });
+            }
+        }
+    });
 };
 
 document.getElementById("add-gallery-btn").addEventListener("click", () => {

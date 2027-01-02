@@ -283,6 +283,26 @@ apiRoutes.post('/gallery', verifyToken, async (c) => {
     }
 });
 
+// PUT update gallery item (protected)
+apiRoutes.put('/gallery/:id', verifyToken, async (c) => {
+    try {
+        const db = getDb(c);
+        const id = c.req.param('id');
+        const galleryData = await c.req.json();
+        const updateData = {
+            ...(galleryData.imageUrl !== undefined ? { imageUrl: galleryData.imageUrl } : {}),
+            ...(galleryData.title !== undefined ? { title: galleryData.title } : {}),
+            ...(galleryData.description !== undefined ? { description: galleryData.description } : {}),
+            ...(galleryData.date !== undefined ? { date: galleryData.date } : {}),
+            updatedAt: new Date().toISOString()
+        };
+        await db.collection('gallery').doc(id).set(updateData, { merge: true });
+        return c.json({ id, ...updateData });
+    } catch (error) {
+        return c.json({ error: error.message }, 500);
+    }
+});
+
 // DELETE gallery item (protected)
 apiRoutes.delete('/gallery/:id', verifyToken, async (c) => {
     try {
