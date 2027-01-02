@@ -256,11 +256,12 @@ apiRoutes.post('/stats', verifyToken, async (c) => {
 apiRoutes.get('/gallery', async (c) => {
     try {
         const db = getDb(c);
-        const snapshot = await db.collection('gallery').orderBy('createdAt', 'desc').get();
+        const snapshot = await db.collection('gallery').orderBy('createdAt', 'asc').get();
         let gallery = [];
         snapshot.forEach(doc => {
             gallery.push({ id: doc.id, ...doc.data() });
         });
+        gallery.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
         return c.json(gallery);
     } catch (error) {
         return c.json({ error: error.message }, 500);

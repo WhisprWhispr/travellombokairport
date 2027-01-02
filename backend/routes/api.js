@@ -264,11 +264,12 @@ router.post('/stats', verifyToken, async (req, res) => {
 // GET gallery items (public)
 router.get('/gallery', async (req, res) => {
     try {
-        const snapshot = await db.collection('gallery').orderBy('createdAt', 'desc').get();
+        const snapshot = await db.collection('gallery').orderBy('createdAt', 'asc').get();
         let gallery = [];
         snapshot.forEach(doc => {
             gallery.push({ id: doc.id, ...doc.data() });
         });
+        gallery.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
         res.json(gallery);
     } catch (error) {
         res.status(500).json({ error: error.message });
