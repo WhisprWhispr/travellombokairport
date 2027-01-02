@@ -4465,7 +4465,16 @@ if (!document.documentElement.classList.contains('is-webview-app')) {
 
 // Dynamic sub-layanan options
 window.updateSubLayanan = () => {
-    const layanan = document.getElementById("qb-layanan").value;
+    const layananSelect = document.getElementById("qb-layanan");
+    const layanan = layananSelect.value;
+    if (layanan === "Tiket Pesawat (Coming Soon)") {
+        if (typeof window.openFlightComingSoonModal === 'function') {
+            window.openFlightComingSoonModal();
+        }
+        layananSelect.value = "Airport Transfer";
+        window.updateSubLayanan();
+        return;
+    }
     const subContainer = document.getElementById("qb-sub-container");
     const subSelect = document.getElementById("qb-sub-layanan");
 
@@ -10413,6 +10422,7 @@ window.initWebViewIosShell = () => {
                     <a href="/blog.html" class="ios-sheet-tile"><i class="fa-solid fa-newspaper"></i><span>Blog Wisata</span></a>
                     <a href="/wishlist.html" class="ios-sheet-tile"><i class="fa-solid fa-heart"></i><span>Wishlist</span></a>
                     <a href="/drone.html" class="ios-sheet-tile"><i class="fa-solid fa-plane-up"></i><span>Sewa Drone</span></a>
+                    <button type="button" class="ios-sheet-tile" onclick="window.closeIosMoreSheet(); window.openFlightComingSoonModal?.();"><i class="fa-solid fa-plane-departure"></i><span>Tiket Pesawat</span></button>
                     <a href="/jadwal-sholat.html" class="ios-sheet-tile"><i class="fa-solid fa-mosque"></i><span>Jadwal Sholat</span></a>
                     <button type="button" class="ios-sheet-tile" onclick="window.closeIosMoreSheet(); document.getElementById('ai-chat-btn')?.click();"><i class="fa-solid fa-comments"></i><span>Tanya AIRA</span></button>
                     <button type="button" class="ios-sheet-tile" onclick="window.closeIosMoreSheet(); window.bukaModalPengaturanRefresh?.();"><i class="fa-solid fa-arrows-rotate"></i><span>Refresh App</span></button>
@@ -10581,6 +10591,36 @@ window.handleWebViewLangChange = (val) => {
 window.openIosMoreSheet = () => {
     const sheet = document.getElementById('ios-more-sheet');
     if (sheet) sheet.classList.add('active');
+};
+
+window.openFlightComingSoonModal = () => {
+    if (typeof Swal === 'undefined') return;
+    Swal.fire({
+        html: `
+            <div style="text-align: center; padding: 6px 4px;">
+                <div style="width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 18px; background: linear-gradient(135deg, #0B5D4B 0%, #0F3D5E 100%); color: #F3D19C; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; box-shadow: 0 10px 24px rgba(11, 93, 75, 0.25);">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </div>
+                <span style="display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;">COMING SOON</span>
+                <h3 style="margin: 0 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.38rem; color: #131D24;">Beli Tiket Pesawat</h3>
+                <p style="margin: 0 0 16px; font-size: 0.88rem; line-height: 1.65; color: #52606D;">
+                    Fitur pemesanan tiket pesawat domestik &amp; internasional sedang dalam tahap integrasi. Nantikan kemudahan pesan tiket penerbangan sekaligus antar-jemput Bandara BIL dalam satu aplikasi.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 18px;">
+                    <span style="padding: 5px 10px; border-radius: 999px; background: #F4EFE6; border: 1px solid #E6E0D4; font-size: 0.74rem; font-weight: 600; color: #131D24;"><i class="fa-solid fa-check" style="color: #0B5D4B; margin-right: 4px;"></i>Harga Maskapai Resmi</span>
+                    <span style="padding: 5px 10px; border-radius: 999px; background: #F4EFE6; border: 1px solid #E6E0D4; font-size: 0.74rem; font-weight: 600; color: #131D24;"><i class="fa-solid fa-check" style="color: #0B5D4B; margin-right: 4px;"></i>E-Ticket Instan</span>
+                    <span style="padding: 5px 10px; border-radius: 999px; background: #F4EFE6; border: 1px solid #E6E0D4; font-size: 0.74rem; font-weight: 600; color: #131D24;"><i class="fa-solid fa-check" style="color: #0B5D4B; margin-right: 4px;"></i>Paket BIL Transfer</span>
+                </div>
+                <a href="https://wa.me/6289676963255?text=Halo%20Admin%20Travel%20Lombok%20Airport%2C%20saya%20ingin%20tanya%20info%20pemesanan%20tiket%20pesawat." target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; border-radius: 12px; background: #0B5D4B; color: #FFFFFF; font-weight: 700; font-size: 0.9rem; text-decoration: none; margin-bottom: 8px;">
+                    <i class="fa-brands fa-whatsapp"></i> Tanya Info via WhatsApp
+                </a>
+            </div>
+        `,
+        confirmButtonText: 'Tutup',
+        confirmButtonColor: '#64748B',
+        background: '#FDFBF7',
+        showCloseButton: true
+    });
 };
 
 window.closeIosMoreSheet = () => {

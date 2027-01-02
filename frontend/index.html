@@ -529,6 +529,7 @@
                   <option value="Sewa Mobil">Sewa Mobil</option>
                   <option value="Sewa Motor">Sewa Motor</option>
                   <option value="Paket Tour">Paket Tour</option>
+                  <option value="Tiket Pesawat (Coming Soon)">Beli Tiket Pesawat (Coming Soon)</option>
                 </select>
               </div>
             </div>
@@ -829,6 +830,25 @@
           <div class="skeleton-shimmer skeleton-line" style="width: 92%; margin-bottom: 8px;"></div>
           <div class="skeleton-shimmer skeleton-line" style="width: 70%;"></div>
         </div>
+      </div>
+
+      <!-- Coming Soon Feature Card: Beli Tiket Pesawat -->
+      <div class="flight-coming-soon-banner" onclick="window.openFlightComingSoonModal && window.openFlightComingSoonModal()" style="margin-top: 28px; background: linear-gradient(135deg, #094A3B 0%, #0F3D5E 100%); border: 1px solid rgba(184, 115, 51, 0.4); border-radius: 18px; padding: 24px 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; color: #FAF8F4; cursor: pointer; box-shadow: 0 14px 32px -12px rgba(11, 93, 75, 0.35);">
+        <div style="display: flex; align-items: center; gap: 16px; flex: 1; min-width: 240px;">
+          <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; font-size: 1.45rem; color: #F3D19C; flex-shrink: 0;">
+            <i class="fa-solid fa-plane-departure"></i>
+          </div>
+          <div>
+            <span style="display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; background: #B87333; color: #FFFFFF; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;">COMING SOON</span>
+            <h3 style="margin: 0 0 4px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.32rem; color: #FFFFFF;">Beli Tiket Pesawat Domestik &amp; Internasional</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: rgba(250, 248, 244, 0.84); line-height: 1.55;">
+              Segera hadir pemesanan tiket pesawat langsung dengan harga maskapai resmi &amp; antar-jemput Bandara BIL dalam satu platform.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); window.openFlightComingSoonModal && window.openFlightComingSoonModal();" style="padding: 11px 20px; border-radius: 10px; border: 1px solid rgba(243, 209, 156, 0.5); background: rgba(255, 255, 255, 0.12); color: #FAF8F4; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;">
+          <i class="fa-regular fa-bell"></i> Info Selengkapnya
+        </button>
       </div>
     </div>
   </section>
@@ -1377,6 +1397,7 @@
             <li><a href="/#motorcycles">Sewa Motor</a></li>
             <li><a href="/#packages">Paket Tour</a></li>
             <li><a href="/drone.html">Dokumentasi Drone</a></li>
+            <li><a href="#" onclick="event.preventDefault(); window.openFlightComingSoonModal && window.openFlightComingSoonModal();">Beli Tiket Pesawat <span style="font-size: 0.68rem; background: rgba(184,115,51,0.22); color: #F3D19C; padding: 2px 7px; border-radius: 999px; font-weight: 700; margin-left: 4px;">Coming Soon</span></a></li>
               <li><a href="/blog.html">Blog & Artikel</a></li>
               <li><a href="/wishlist.html">Wishlist</a></li>
               <li><a href="/jadwal-sholat.html">Jadwal Sholat</a></li>
