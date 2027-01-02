@@ -233,7 +233,7 @@ bookingsRoutes.post('/', async (c) => {
             }
         }
 
-        const isAlreadyPaid = body.status === 'PAID';
+        const isAlreadyPaid = ['PAID', 'COMPLETED', 'confirmed'].includes(body.status);
         const newBooking = {
             ...body,
             promoQuotaDeducted: isAlreadyPaid && !!body.promoCode,
@@ -241,6 +241,11 @@ bookingsRoutes.post('/', async (c) => {
         };
         const docRef = await db.collection('bookings').add(newBooking);
         const transactionId = body.transactionId || docRef.id;
+
+        // Jika booking langsung dibuat dengan status PAID/Lunas (misal input manual admin), langsung tambahkan ke saldo admin
+        if (isAlreadyPaid) {
+            await updateBalanceOnStatusChange(db, newBooking, 'PENDING', body.status);
+        }
 
         // Kurangi kuota promo HANYA jika status booking langsung PAID saat dibuat (misal manual admin)
         if (body.promoCode && isAlreadyPaid) {
