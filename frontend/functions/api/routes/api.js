@@ -256,12 +256,19 @@ apiRoutes.post('/stats', verifyToken, async (c) => {
 apiRoutes.get('/gallery', async (c) => {
     try {
         const db = getDb(c);
-        const snapshot = await db.collection('gallery').orderBy('createdAt', 'asc').get();
+        const snapshot = await db.collection('gallery').get();
         let gallery = [];
         snapshot.forEach(doc => {
             gallery.push({ id: doc.id, ...doc.data() });
         });
-        gallery.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        gallery.sort((a, b) => {
+            const hasA = a.sortOrder !== undefined && a.sortOrder !== null && a.sortOrder !== '';
+            const hasB = b.sortOrder !== undefined && b.sortOrder !== null && b.sortOrder !== '';
+            const orderA = hasA ? Number(a.sortOrder) : Number.MAX_SAFE_INTEGER;
+            const orderB = hasB ? Number(b.sortOrder) : Number.MAX_SAFE_INTEGER;
+            if (orderA !== orderB) return orderA - orderB;
+            return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+        });
         return c.json(gallery);
     } catch (error) {
         return c.json({ error: error.message }, 500);
@@ -273,11 +280,16 @@ apiRoutes.post('/gallery', verifyToken, async (c) => {
     try {
         const db = getDb(c);
         const galleryData = await c.req.json();
-        const newDoc = await db.collection('gallery').add({
+        const parsedOrder = (galleryData.sortOrder !== undefined && galleryData.sortOrder !== null && galleryData.sortOrder !== '')
+            ? Number(galleryData.sortOrder)
+            : null;
+        const payload = {
             ...galleryData,
+            sortOrder: Number.isFinite(parsedOrder) ? parsedOrder : null,
             createdAt: admin.firestore.FieldValue.serverTimestamp()
-        });
-        return c.json({ id: newDoc.id, ...galleryData }, 201);
+        };
+        const newDoc = await db.collection('gallery').add(payload);
+        return c.json({ id: newDoc.id, ...payload }, 201);
     } catch (error) {
         return c.json({ error: error.message }, 500);
     }
@@ -294,6 +306,11 @@ apiRoutes.put('/gallery/:id', verifyToken, async (c) => {
             ...(galleryData.title !== undefined ? { title: galleryData.title } : {}),
             ...(galleryData.description !== undefined ? { description: galleryData.description } : {}),
             ...(galleryData.date !== undefined ? { date: galleryData.date } : {}),
+            ...(galleryData.sortOrder !== undefined ? {
+                sortOrder: (galleryData.sortOrder !== null && galleryData.sortOrder !== '' && Number.isFinite(Number(galleryData.sortOrder)))
+                    ? Number(galleryData.sortOrder)
+                    : null
+            } : {}),
             updatedAt: new Date().toISOString()
         };
         await db.collection('gallery').doc(id).set(updateData, { merge: true });

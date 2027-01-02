@@ -2102,11 +2102,14 @@ window.fetchAdminGallery = async () => {
             return;
         }
         
-        window.adminGalleryCache.forEach(item => {
+        window.adminGalleryCache.forEach((item, idx) => {
+            const orderBadge = (item.sortOrder !== undefined && item.sortOrder !== null && item.sortOrder !== '')
+                ? `<span style="display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:#E6F4F1; color:#0B5D4B; font-size:0.74rem; font-weight:700;">Urutan Tampil: #${item.sortOrder}</span>`
+                : `<span style="display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:#F1F5F9; color:#64748B; font-size:0.74rem; font-weight:600;">Posisi #${idx + 1} (Otomatis)</span>`;
             list.innerHTML += `
                 <tr>
                     <td><img src="${item.imageUrl}" alt="${item.title}" style="width: 100px; height: 60px; object-fit: cover; border-radius: 4px;"></td>
-                    <td><strong>${item.title}</strong><br><small>${item.description || ''}</small></td>
+                    <td><strong>${item.title}</strong><br><small>${item.description || ''}</small><br>${orderBadge}</td>
                     <td>${item.date || '-'}</td>
                     <td style="white-space: nowrap;">
                         <button class="btn btn-sm" style="background: #0B5D4B; color: white; margin-right: 6px;" onclick="editGallery('${item.id}')" title="Edit Foto Galeri"><i class="fa-solid fa-pen-to-square"></i></button>
@@ -2137,6 +2140,7 @@ window.editGallery = (id) => {
             <input id="swal-g-title" class="swal2-input" placeholder="Judul (contoh: Trip Gili Trawangan)" value="${escapeAttr(item.title)}">
             <input id="swal-g-desc" class="swal2-input" placeholder="Deskripsi Singkat (Opsional)" value="${escapeAttr(item.description)}">
             <input id="swal-g-date" type="date" class="swal2-input" value="${escapeAttr(item.date)}">
+            <input id="swal-g-order" type="number" min="1" class="swal2-input" placeholder="Nomor Urut Tampil (Opsional, misal: 1)" value="${item.sortOrder !== undefined && item.sortOrder !== null ? escapeAttr(item.sortOrder) : ''}">
         `,
         focusConfirm: false,
         showCancelButton: true,
@@ -2148,12 +2152,14 @@ window.editGallery = (id) => {
             const title = document.getElementById('swal-g-title').value.trim();
             const description = document.getElementById('swal-g-desc').value.trim();
             const date = document.getElementById('swal-g-date').value;
+            const orderRaw = document.getElementById('swal-g-order').value.trim();
+            const sortOrder = orderRaw !== '' ? Number(orderRaw) : null;
 
             if (!imageUrl || !title || !date) {
                 Swal.showValidationMessage('URL Gambar, Judul, dan Tanggal wajib diisi!');
                 return false;
             }
-            return { imageUrl, title, description, date };
+            return { imageUrl, title, description, date, sortOrder };
         }
     }).then(async (result) => {
         if (result.isConfirmed) {
@@ -2188,6 +2194,7 @@ document.getElementById("add-gallery-btn").addEventListener("click", () => {
             <input id="swal-g-title" class="swal2-input" placeholder="Judul (contoh: Trip Gili Trawangan)">
             <input id="swal-g-desc" class="swal2-input" placeholder="Deskripsi Singkat (Opsional)">
             <input id="swal-g-date" type="date" class="swal2-input">
+            <input id="swal-g-order" type="number" min="1" class="swal2-input" placeholder="Nomor Urut Tampil (Opsional, misal: 1)">
         `,
         focusConfirm: false,
         showCancelButton: true,
@@ -2199,12 +2206,14 @@ document.getElementById("add-gallery-btn").addEventListener("click", () => {
             const title = document.getElementById('swal-g-title').value;
             const description = document.getElementById('swal-g-desc').value;
             const date = document.getElementById('swal-g-date').value;
+            const orderRaw = document.getElementById('swal-g-order').value.trim();
+            const sortOrder = orderRaw !== '' ? Number(orderRaw) : null;
             
             if (!imageUrl || !title || !date) {
                 Swal.showValidationMessage('Semua kolom (kecuali deskripsi) harus diisi!');
                 return false;
             }
-            return { imageUrl, title, description, date };
+            return { imageUrl, title, description, date, sortOrder };
         }
     }).then(async (result) => {
         if (result.isConfirmed) {

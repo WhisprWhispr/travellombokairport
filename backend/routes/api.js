@@ -264,12 +264,19 @@ router.post('/stats', verifyToken, async (req, res) => {
 // GET gallery items (public)
 router.get('/gallery', async (req, res) => {
     try {
-        const snapshot = await db.collection('gallery').orderBy('createdAt', 'asc').get();
+        const snapshot = await db.collection('gallery').get();
         let gallery = [];
         snapshot.forEach(doc => {
             gallery.push({ id: doc.id, ...doc.data() });
         });
-        gallery.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        gallery.sort((a, b) => {
+            const hasA = a.sortOrder !== undefined && a.sortOrder !== null && a.sortOrder !== '';
+            const hasB = b.sortOrder !== undefined && b.sortOrder !== null && b.sortOrder !== '';
+            const orderA = hasA ? Number(a.sortOrder) : Number.MAX_SAFE_INTEGER;
+            const orderB = hasB ? Number(b.sortOrder) : Number.MAX_SAFE_INTEGER;
+            if (orderA !== orderB) return orderA - orderB;
+            return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+        });
         res.json(gallery);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -280,11 +287,16 @@ router.get('/gallery', async (req, res) => {
 router.post('/gallery', verifyToken, async (req, res) => {
     try {
         const galleryData = req.body;
-        const newDoc = await db.collection('gallery').add({
+        const parsedOrder = (galleryData.sortOrder !== undefined && galleryData.sortOrder !== null && galleryData.sortOrder !== '')
+            ? Number(galleryData.sortOrder)
+            : null;
+        const payload = {
             ...galleryData,
+            sortOrder: Number.isFinite(parsedOrder) ? parsedOrder : null,
             createdAt: admin.firestore.FieldValue.serverTimestamp()
-        });
-        res.status(201).json({ id: newDoc.id, ...galleryData });
+        };
+        const newDoc = await db.collection('gallery').add(payload);
+        res.status(201).json({ id: newDoc.id, ...payload });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -300,6 +312,11 @@ router.put('/gallery/:id', verifyToken, async (req, res) => {
             ...(galleryData.title !== undefined ? { title: galleryData.title } : {}),
             ...(galleryData.description !== undefined ? { description: galleryData.description } : {}),
             ...(galleryData.date !== undefined ? { date: galleryData.date } : {}),
+            ...(galleryData.sortOrder !== undefined ? {
+                sortOrder: (galleryData.sortOrder !== null && galleryData.sortOrder !== '' && Number.isFinite(Number(galleryData.sortOrder)))
+                    ? Number(galleryData.sortOrder)
+                    : null
+            } : {}),
             updatedAt: new Date().toISOString()
         };
         await db.collection('gallery').doc(id).set(updateData, { merge: true });
